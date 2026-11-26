@@ -6,6 +6,7 @@
 
 # Ignore bundler config.
 /.bundle
+/vendor/bundle
 
 # Ignore all environment files.
 /.env*
@@ -30,9 +31,33 @@
 
 /public/assets
 
-# Ignore key files for decrypting credentials and more.
-/config/*.key
+# Sprockets and Webpacker output, plus legacy upload paths.
+/public/packs
+/public/packs-test
+/public/system
+/public/uploads
 
+# Ignore key files for decrypting credentials and more.
+# /config/*.key does not match keys nested under config/credentials/.
+/config/*.key
+/config/credentials/*.key
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# JavaScript dependencies, if a bundler is added alongside importmap.
+/node_modules/
+
+# Test and debugger output.
+/coverage/
+/spec/examples.txt
+/spec/tmp
+capybara-*.html
+.byebug_history
+.rdbg_history
+
+# RubyMine. The module file is a local gem index tied to the machine SDK.
+/.idea/
+*.iml
+*.ipr
+*.iws
