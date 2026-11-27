@@ -62,3 +62,4 @@ capybara-*.html
 *.iml
 *.ipr
 *.iws
+.gstack/

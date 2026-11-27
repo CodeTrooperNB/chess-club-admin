@@ -166,6 +166,8 @@ What passed:
 5. A secretary can sign in and out after the role column exists: `spec/requests/sessions_spec.rb`.
 6. `bin/ci` on 27 November 2026: 48 examples, 0 failures.
 
+Interface polish on 27 November 2026: shared staff header, labelled sign-in and password recovery forms, accessible flash messages, and a styled placeholder leaderboard. Verified desktop (1280px) and mobile (375px) layouts in the browser, local admin sign-in and sign-out, the password update form with a valid token, and invalid-login feedback. Focused session and authorization request specs: 12 examples, 0 failures. Tailwind rebuilt; use `bin/dev` to keep generated utilities current.
+
 ### Slice 3. Members
 
 **Risk: high.** Writes personal data, and delete destroys the only key that can read it. Offer `/decision-audit` on this slice before it is called done.
