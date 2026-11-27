@@ -1,18 +1,29 @@
 # Rollout plan: chess club admin
 
-Source of truth: `docs/chess_club_app_brainstorm.md` (27 November 2026). This plan turns that document into a sequence of shippable slices. It does not reopen the decisions in section 15.
+Source of truth for the product: `docs/chess_club_app_brainstorm.md` (27 November 2026). This plan is the slice contract and the progress log. It does not reopen the decisions in section 15. Standing context for an agent is `AGENTS.md`. Read that instead of rereading this file and the brainstorm end to end.
+
+## Progress
+
+Record a slice here when its Done checks pass. The next slice waits until the previous row says passed.
+
+| Slice | Status | Evidence |
+|---|---|---|
+| 1. Ranking core | Passed, 27 November 2026 | `bin/rspec`: 31 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
+| 2. Authentication and roles | Not started | |
+| 3. Members | Not started | |
+| 4. Record a match | Not started | |
+| 5. Leaderboard | Not started | |
+| 6. Jobs and export | Not started | |
+| 7. Security checklist | Not started | |
 
 ## Already in place
 
-Do not regenerate the app. `rails new` and RSpec are done.
+Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind stays. The brainstorm does not name it, and the app was generated with it.
 
-- Rails 8.1.4, MySQL (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
-- Brakeman, bundler-audit, and importmap audit already run from `bin/ci`.
-- No primary schema, no models, no routes beyond `/up`, no authentication (`bcrypt` is still commented out), no specs beyond the generated helpers.
-- `config.generators.system_tests` is nil. System specs come in a later slice, not now.
-- `bin/ci` does not run RSpec yet. The first slice adds that step.
-
-Tailwind stays. The brainstorm does not name it, and the app was generated with it. Ripping it out is out of scope.
+- Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
+- `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
+- Primary schema is `db/schema.rb`. Models are `Club`, `Member`, `Match`, and `Ranking::Board`. Routes are still only `/up`. `bcrypt` is still commented out.
+- Ranking specs live under `spec/models` and use fixtures. `config.generators.system_tests` is nil until slice 5.
 
 ## Outcome of this rollout
 
@@ -94,6 +105,28 @@ Member columns in this slice are the ladder fields: name, surname, rank, games p
 6. Specs live in RSpec, use fixtures, and run in `bin/ci`.
 
 **Left out:** controllers, mail, broadcast, encryption, users.
+
+**Status: passed** on 27 November 2026. A spec review and a decision audit were offered and not run.
+
+How it is built:
+
+- `db/migrate/20261127120000_create_clubs_members_and_matches.rb`. Unique index on `(club_id, rank)`. The foreign key is added after that index so MySQL does not create a second index on `club_id`.
+- `Ranking::Board` (`app/models/ranking/board.rb`) is pure. `spec/models/ranking/board_spec.rb` is the section 5 table, including the underdog named first.
+- `Match.record!` is the only match writer. It locks the club, validates, shifts ranks through `Club#write_ranks!`, increments both `games_played`, saves the snapshot, touches the club, and reloads the players.
+- Create appends at `n + 1` inside the club lock and ignores a supplied rank, games played, or `removed_at`. `Member#remove!` nulls rank and closes the gap. `update!` cannot change `rank`, `games_played`, `club_id`, or `removed_at`. The writers use `update_columns`.
+- A saved match is immutable (`readonly?` and `attr_readonly`). Destroy of a member who has played raises `ActiveRecord::RecordNotDestroyed`.
+- Fixtures: a Bracknell ladder of six, plus one Reading member so the same rank can exist in two clubs.
+- `spec/models/match_concurrency_spec.rb` turns transactional fixtures off, starts six threads together, and checks a contiguous board plus replay. It does not assert which match lands first.
+- `bin/rspec` runs from `bin/ci` after Brakeman.
+
+What passed:
+
+1. Section 5 table: `spec/models/ranking/board_spec.rb`.
+2. Append, gap close, null rank, and the name still resolving: `spec/models/member_spec.rb`.
+3. `record!` snapshots, `games_played`, and contiguous unique ranks: `spec/models/match_spec.rb`.
+4. Concurrent matches and replay: `spec/models/match_concurrency_spec.rb`.
+5. Ranks do not move on load, and `update!` cannot set them: `spec/models/member_spec.rb`.
+6. `bin/ci` on 27 November 2026: 31 examples, 0 failures.
 
 ### Slice 2. Authentication and roles
 

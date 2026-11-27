@@ -1,0 +1,82 @@
+class Match < ApplicationRecord
+  belongs_to :club
+  belongs_to :first_member, class_name: "Member", inverse_of: :matches_as_first_member
+  belongs_to :second_member, class_name: "Member", inverse_of: :matches_as_second_member
+  belongs_to :winner, class_name: "Member", optional: true, inverse_of: :won_matches
+
+  attr_readonly :club_id, :first_member_id, :second_member_id, :winner_id,
+    :first_member_rank_before, :first_member_rank_after,
+    :second_member_rank_before, :second_member_rank_after
+
+  validate :players_can_play
+
+  def self.record!(club:, first_member:, second_member:, winner: nil)
+    club.with_lock do
+      first_member.reload
+      second_member.reload
+      winner&.reload
+
+      match = new(club:, first_member:, second_member:, winner:)
+      match.validate!
+
+      before_ranks = {
+        first_member.id => first_member.rank,
+        second_member.id => second_member.rank
+      }
+      order = club.ladder.pluck(:id)
+      new_order = Ranking::Board.new(order).apply(
+        first_id: first_member.id,
+        second_id: second_member.id,
+        winner_id: winner&.id
+      )
+      ranked = club.ladder.index_by(&:id)
+
+      club.write_ranks!(new_order.each_with_index.map { |id, index| [ ranked.fetch(id), index + 1 ] })
+
+      match.assign_attributes(
+        first_member_rank_before: before_ranks[first_member.id],
+        second_member_rank_before: before_ranks[second_member.id],
+        first_member_rank_after: new_order.index(first_member.id) + 1,
+        second_member_rank_after: new_order.index(second_member.id) + 1
+      )
+
+      [ first_member, second_member ].each do |member|
+        member.update_columns(games_played: member.games_played + 1)
+      end
+
+      match.save!
+      club.touch
+      first_member.reload
+      second_member.reload
+      winner&.reload
+      match
+    end
+  end
+
+  def readonly?
+    persisted?
+  end
+
+  private
+    def players_can_play
+      return if first_member.nil? || second_member.nil? || club.nil?
+
+      errors.add(:base, "A member cannot play themselves") if first_member_id == second_member_id
+
+      if first_member.club_id != club_id || second_member.club_id != club_id
+        errors.add(:base, "Members must belong to the same club")
+      end
+
+      if first_member.removed_at.present? || second_member.removed_at.present?
+        errors.add(:base, "A removed member cannot play")
+      end
+
+      if first_member.rank.nil? || second_member.rank.nil?
+        errors.add(:base, "Both members must be on the ladder")
+      end
+
+      if winner_id.present? && [ first_member_id, second_member_id ].exclude?(winner_id)
+        errors.add(:base, "The winner must be one of the two players")
+      end
+    end
+end

@@ -1,0 +1,54 @@
+# This file is auto-generated from the current state of the database. Instead
+# of editing this file, please use the migrations feature of Active Record to
+# incrementally modify your database, and then regenerate this schema definition.
+#
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
+#
+# It's strongly recommended that you check this file into your version control system.
+
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+  create_table "clubs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "matches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "club_id", null: false
+    t.bigint "first_member_id", null: false
+    t.bigint "second_member_id", null: false
+    t.bigint "winner_id"
+    t.integer "first_member_rank_before", null: false
+    t.integer "first_member_rank_after", null: false
+    t.integer "second_member_rank_before", null: false
+    t.integer "second_member_rank_after", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["club_id"], name: "index_matches_on_club_id"
+    t.index ["first_member_id"], name: "index_matches_on_first_member_id"
+    t.index ["second_member_id"], name: "index_matches_on_second_member_id"
+    t.index ["winner_id"], name: "index_matches_on_winner_id"
+  end
+
+  create_table "members", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "club_id", null: false
+    t.string "name", null: false
+    t.string "surname", null: false
+    t.integer "rank"
+    t.integer "games_played", default: 0, null: false
+    t.datetime "removed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["club_id", "rank"], name: "index_members_on_club_id_and_rank", unique: true
+  end
+
+  add_foreign_key "matches", "clubs"
+  add_foreign_key "matches", "members", column: "first_member_id"
+  add_foreign_key "matches", "members", column: "second_member_id"
+  add_foreign_key "matches", "members", column: "winner_id"
+  add_foreign_key "members", "clubs"
+end

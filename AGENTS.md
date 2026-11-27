@@ -1,0 +1,78 @@
+# Chess club admin
+
+Standing context for work in this repo. Read this file first. Then read the current slice in `docs/plan.md`. Open `docs/chess_club_app_brainstorm.md` only for the section named below. Do not reread those documents end to end.
+
+## Goal
+
+A secretary signs in, adds members at the bottom of one club ladder, records a match, and sees ranks move by the rules below. A viewer can open the leaderboard and the last three results. An admin manages staff accounts and cannot touch members or matches. Two matches saved at once leave a contiguous board. The match row is the audit trail. Deleting a member keeps their name on old matches and, from slice 3, crypto-shreds their email and birthday.
+
+Members do not log in. Staff do. The schema is multi-club. The UI is one seeded club. There is no public page in this rollout.
+
+## Where things stand
+
+Slice 1 (ranking core) passed on 27 November 2026. Next is slice 2, authentication and roles. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+
+Still to build: auth and roles, member personal data and shredding, the match form, the leaderboard, mail and the nightly integrity job, then the security checklist.
+
+Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
+
+## Stack
+
+Rails 8.1, MySQL 8.0 via `mysql2` (do not move to 8.4), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable. No Redis. Tailwind stays even though the brainstorm does not name it.
+
+Authentication, when slice 2 starts, is `bin/rails generate authentication`. `bcrypt` stays commented out until then. Not Devise.
+
+Plain Rails. Behavior lives on models. `Ranking::Board` is the one pure object, because the ranking rules must be testable without the database. Do not add service objects, form objects, or Pundit. Use fixtures, not factories. System tests stay off until slice 5.
+
+## Ranking rules
+
+The favourite is the higher-ranked player (rank 1 is the top). The gap is how many places apart they are: 10 and 11 is 1, 10 and 16 is 6. The reasoning is brainstorm section 5. Do not change the formula.
+
+- Draw, gap 1: nobody moves.
+- Draw, gap 2 or more: the underdog swaps with the player one place above. The favourite stays.
+- Favourite wins: nobody moves.
+- Underdog wins, gap 1 to 4: the underdog takes the favourite's rank. The favourite and everyone between them shift down one.
+- Underdog wins, gap 5 or more: the favourite swaps with the player one below. The underdog then moves up `floor(gap / 2)` from their original rank. 10 vs 15 and 10 vs 16 both finish with the favourite at 11 and the underdog at 13.
+
+A new member is always `n + 1`, or 1 on an empty ladder. Removing a member closes the gap. Rank changes only through a recorded match, create, or remove.
+
+## Why the ladder is built this way
+
+These are the choices that look easy to simplify and are not.
+
+- **Unique `(club_id, rank)`, plus a lock, plus two writes.** Every rank change runs inside `club.with_lock`. InnoDB checks the unique index immediately, so `Club#write_ranks!` first parks the touched rows at `rank + 100_000`, then writes the final ranks. A single `UPDATE` will collide. Dropping the unique index would let a bug leave duplicate ranks until the nightly job. That job does not exist yet, and it will not repair the board.
+- **`Ranking::Board` does not touch the database.** It takes ids in rank order and a result, and returns the next order. `Match.record!` is the only match writer. Model specs hit the board. Persistence specs hit `record!`.
+- **The match row is the audit trail.** It stores both players, an optional winner (`nil` is a draw), and each player's rank before and after. A saved match is immutable: `readonly?` once persisted, and `attr_readonly` on the snapshot columns. `attr_readonly` alone would still allow `destroy`.
+- **`games_played` goes up for both players on every result**, including a draw and a favourite win.
+- **Create ignores a supplied rank, games played, or `removed_at`.** The model appends the member. An update of `rank`, `games_played`, `club_id`, or `removed_at` fails validation. The writers use `update_columns` on purpose. On Rails 8.1, `attr_readonly` also blocks `update_columns`, which is why `Member` does not use it for those columns.
+- **Delete is `Member#remove!`.** It sets `removed_at`, sets `rank` to `NULL`, and closes the gap in one transaction. MySQL allows many nulls in a unique index, which is what makes a null rank possible. Name and surname stay, so old matches still show the player. Hard `destroy` is refused when a match references the member (`dependent: :restrict_with_error`). Crypto-shred of email and birthday is slice 3 and is not built.
+- **The club row is touched** inside the same transaction as the rank change. Slice 5 will key the leaderboard cache on `updated_at`.
+- **Failure.** One transaction. Any error rolls the rank writes back. Nothing retries. A lock wait surfaces as the database error. The second of two concurrent results waits on the club row, then applies the rules to the board the first one committed.
+
+`record!` reloads the players before it returns, so the objects the caller still holds show the new ranks.
+
+## Permissions, later
+
+Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the leaderboard. Only a secretary creates or edits members, records matches, or deletes members. Only an admin manages users. An admin cannot do the secretary's job. Staff belong to one club. This is not built yet.
+
+## Personal data, later
+
+From slice 3, email and birthday are required and stored as ciphertext, with one wrapped data key per member. Delete destroys that key row and clears the blind index. It does not rewrite the ciphertext. A backup taken before the delete can still restore the data. This rollout does not add a key service. The leaderboard never reads email or birthday. Details are plan decision 5.
+
+## How to verify
+
+From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
+
+There is no UI yet. When a slice changes screens, verify that flow in the browser.
+
+## When a slice is accepted
+
+Commit it when the user says they are happy with it. Do not push unless they ask. Record what passed in `docs/plan.md` before that commit. Keep this file current when a decision or a writer changes. Do not paste the brainstorm back into either file.
+
+## Long form, by section
+
+- Ranking rules and why: brainstorm section 5
+- Concurrency: brainstorm section 6, and plan decision 1
+- Permissions: brainstorm section 8
+- Security checklist: brainstorm section 9, closed in slice 7
+- Slice order, Done checks, and what has passed: `docs/plan.md`

@@ -1,0 +1,48 @@
+one:
+  club: bracknell
+  name: One
+  surname: Player
+  rank: 1
+  games_played: 0
+
+two:
+  club: bracknell
+  name: Two
+  surname: Player
+  rank: 2
+  games_played: 0
+
+three:
+  club: bracknell
+  name: Three
+  surname: Player
+  rank: 3
+  games_played: 0
+
+four:
+  club: bracknell
+  name: Four
+  surname: Player
+  rank: 4
+  games_played: 0
+
+five:
+  club: bracknell
+  name: Five
+  surname: Player
+  rank: 5
+  games_played: 0
+
+six:
+  club: bracknell
+  name: Six
+  surname: Player
+  rank: 6
+  games_played: 0
+
+guest:
+  club: reading
+  name: Guest
+  surname: Player
+  rank: 1
+  games_played: 0
