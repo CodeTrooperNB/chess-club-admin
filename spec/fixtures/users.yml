@@ -1,0 +1,19 @@
+<% digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
+
+viewer:
+  club: bracknell
+  email_address: viewer@bracknell.example
+  password_digest: <%= digest %>
+  role: 0
+
+secretary:
+  club: bracknell
+  email_address: secretary@bracknell.example
+  password_digest: <%= digest %>
+  role: 1
+
+admin:
+  club: bracknell
+  email_address: admin@bracknell.example
+  password_digest: <%= digest %>
+  role: 2

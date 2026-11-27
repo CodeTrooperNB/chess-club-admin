@@ -1,5 +1,19 @@
 # README
 
+## Local environment variables
+
+Development and test use `dotenv-rails` to load environment variables from `.env`.
+Set up your local file with:
+
+```sh
+cp .env.example .env
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, then run `bin/rails db:seed`
+to create the initial admin. Seeding does not reset an existing admin's password.
+The `.env` file is ignored by Git; keep real credentials out of `.env.example`.
+Variables already set in your shell take precedence over the file.
+
 This README would normally document whatever steps are necessary to get the
 application up and running.
 
