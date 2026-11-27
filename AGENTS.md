@@ -92,9 +92,13 @@ From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at 
 
 There is no UI yet. When a slice changes screens, verify that flow in the browser.
 
-## When a slice is accepted
+## One slice, one branch, one PR
 
-Commit it when the user says they are happy with it. Do not push unless they ask. Record what passed in `docs/plan.md` before that commit. Keep this file current when a decision or a writer changes. Do not paste the brainstorm back into either file.
+Each slice is its own branch and its own pull request, so it can be reviewed on its own. Use a normal branch off `main`. Do not stack branches, and do not commit a slice straight to `main`.
+
+Start the branch before writing the slice. Name it for the slice, for example `slice-2-authentication`. Keep the branch to that slice. Record what passed in `docs/plan.md` on the same branch. Keep this file current when a decision or a writer changes. Do not paste the brainstorm back into either file.
+
+When the user is happy with the slice, push the branch and open the PR against `main`. The PR is the review. Do not merge it until they ask. The next slice starts from `main` after this one has merged.
 
 ## Long form, by section
 
