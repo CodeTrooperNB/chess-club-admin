@@ -154,7 +154,7 @@ How it is built:
 - `User` belongs to a club. `role` is an enum: `viewer`, `secretary`, `admin`, default `viewer`. Email is normalised and unique across clubs. There is no cross-club staff account.
 - `can_record_matches?` and `can_manage_members?` are secretary only. `can_manage_users?` is admin only. `Authorization` returns 403 and does not run the action. A visitor is redirected to sign in. Open pages are the session form, the password reset pages, and `/up`.
 - Session routes are `new`, `create`, and `destroy`. Password routes are `new`, `create`, `edit`, and `update`. Root and `GET /leaderboard` render a placeholder that shows the role and a sign-out button. Member create, update, and delete, match create, and user index, create, update, and delete are real routes whose actions return 204 and write nothing.
-- Seeds create the Bracknell club. The admin is created only when `ADMIN_PASSWORD` is set (`ADMIN_EMAIL` defaults to `admin@bracknell.example`). The password is not in the seed file. Without the variable, seed prints the console command and skips the account.
+- Seeds create the Bracknell club. The admin is created only when `ADMIN_PASSWORD` is set (`ADMIN_EMAIL` defaults to `admin@example.com`). The password is not in the seed file. Without the variable, seed prints the console command and skips the account.
 - The concurrency spec deletes sessions and users before clubs. The new foreign key would otherwise reject `Club.delete_all`.
 
 What passed:
