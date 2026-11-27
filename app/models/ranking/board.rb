@@ -1,4 +1,6 @@
 module Ranking
+  # The ladder rules as a list of ids, with no database.
+  # Pass ids with rank 1 first. A nil winner_id is a draw. apply returns the next order and leaves the input alone.
   class Board
     def initialize(order)
       @order = order.dup.freeze

@@ -22,7 +22,34 @@ Rails 8.1, MySQL 8.0 via `mysql2` (do not move to 8.4), Hotwire (Turbo, Stimulus
 
 Authentication, when slice 2 starts, is `bin/rails generate authentication`. `bcrypt` stays commented out until then. Not Devise.
 
-Plain Rails. Behavior lives on models. `Ranking::Board` is the one pure object, because the ranking rules must be testable without the database. Do not add service objects, form objects, or Pundit. Use fixtures, not factories. System tests stay off until slice 5.
+System tests stay off until slice 5. Use fixtures, not factories.
+
+## How we code
+
+Write the simplest Rails that does the current job. DHH's defaults are the standard: models, controllers, jobs, and mailers, with the framework doing the work. A new idea goes on the model that already owns it. A controller, when one exists, stays thin and calls that model.
+
+Room for a bigger club later is already in the shape of the data. `Club` is the tenant and the lock. `Match` is append-only history. The next feature calls those. It does not wrap them in a repository, an event bus, a form object, or a service class. An abstraction with one caller is debt. `Ranking::Board` is the exception already taken: the rules have to run with no database so a match can be replayed. Do not add a second one.
+
+Leave a seam, not a framework. Do not add columns, jobs, or indirection for Elo, seasons, or a public site until that slice is the work in front of you.
+
+The public API is small, and each entry point has one job:
+
+- `Ranking::Board#apply` returns the next order.
+- `Match.record!` is the only way to save a match and change ranks from a result.
+- `Member` create appends to the ladder. `Member#remove!` is the only way off it.
+- `Club#write_ranks!` is the only rank assignment. Callers already hold `club.with_lock`.
+
+A second writer for `rank` is the debt this app cannot afford. So is a rank change outside the lock, a one-pass update against the unique index, or a copy of the rules in a controller or a job.
+
+### Comments in the file
+
+Put a short comment above each model, above `Ranking::Board`, and above each public writer (`record!`, `remove!`, `write_ranks!`, and the same kind of method when a later slice adds one). Say what the type is responsible for, and the constraint that the code does not make obvious. That comment is the context for the file. Do not narrate the method line by line.
+
+Private methods stay uncommented unless a constraint would be lost without the note. The lock held across the member insert is that kind of note.
+
+Comments describe the behavior in the file today. No slice numbers, no ticket ids, and no description of a later rollout. When the behavior changes, change the comment in the same edit.
+
+Use a plain `#` comment, the way Rails documents its own classes. Do not add a documentation gem, YARD tags, or a `app/services` directory so there is somewhere to hang a comment.
 
 ## Ranking rules
 

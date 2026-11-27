@@ -1,3 +1,7 @@
+# A player on one club ladder.
+# Create puts them last and ignores a supplied rank or games played.
+# remove! drops them off the ladder and keeps the row, so old matches still show their name.
+# update! cannot change rank, games played, club, or removed_at.
 class Member < ApplicationRecord
   belongs_to :club
 
@@ -27,6 +31,8 @@ class Member < ApplicationRecord
   before_validation :append_to_ladder, on: :create
   after_create :touch_club
 
+  # Closes the gap below this player, sets rank to nil, and sets removed_at.
+  # MySQL allows many null ranks on the unique (club_id, rank) index.
   def remove!
     club.with_lock do
       reload

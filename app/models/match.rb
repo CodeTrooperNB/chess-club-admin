@@ -1,3 +1,5 @@
+# One result and the ranks before and after it. The saved row is the audit trail and cannot be changed or deleted.
+# A nil winner is a draw. record! is the only way to create a match.
 class Match < ApplicationRecord
   belongs_to :club
   belongs_to :first_member, class_name: "Member", inverse_of: :matches_as_first_member
@@ -10,6 +12,9 @@ class Match < ApplicationRecord
 
   validate :players_can_play
 
+  # Saves a result for two members of this club and applies the ladder rules under the club lock.
+  # Both players' games played go up, including a draw or a favourite win.
+  # Raises ActiveRecord::RecordInvalid, and writes nothing, when the players or the winner are not allowed.
   def self.record!(club:, first_member:, second_member:, winner: nil)
     club.with_lock do
       first_member.reload

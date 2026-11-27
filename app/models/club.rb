@@ -1,3 +1,4 @@
+# One ladder, and the row every rank change locks.
 class Club < ApplicationRecord
   # InnoDB checks the unique index immediately, so a shift parks rows above any real rank first.
   RANK_OFFSET = 100_000
@@ -11,6 +12,8 @@ class Club < ApplicationRecord
     members.active.order(:rank)
   end
 
+  # Assigns [member, new_rank] pairs inside the caller's transaction.
+  # Changed rows move to rank + RANK_OFFSET, then to the final rank, so two rows never share a rank mid-shift.
   def write_ranks!(changes)
     changing = changes.reject { |member, new_rank| member.rank == new_rank }
     return if changing.empty?
