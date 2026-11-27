@@ -1,0 +1,19 @@
+<% content_for :title, "Leaderboard · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="leaderboard-title">
+  <div class="club-heading">
+    <div>
+      <p class="eyebrow"><%= Current.user.club.name %></p>
+      <h1 id="leaderboard-title">Leaderboard</h1>
+    </div>
+    <%= button_to "Sign out", session_path, method: :delete, class: "button button-secondary" %>
+  </div>
+  <div class="account-strip">
+    <span><%= Current.user.email_address %></span>
+    <span class="role-badge">Signed in as <%= Current.user.role %>.</span>
+  </div>
+  <div class="empty-state">
+    <p class="eyebrow">Club ladder</p>
+    <h2>The board is taking shape</h2>
+    <p>The leaderboard and recent results will appear here when they’re available.</p>
+  </div>
+</section>

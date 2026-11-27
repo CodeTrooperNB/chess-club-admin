@@ -9,7 +9,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | Slice | Status | Evidence |
 |---|---|---|
 | 1. Ranking core | Passed, 27 November 2026 | `bin/rspec`: 31 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
-| 2. Authentication and roles | Not started | |
+| 2. Authentication and roles | Passed, 27 November 2026 | `bin/rspec`: 48 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
 | 3. Members | Not started | |
 | 4. Record a match | Not started | |
 | 5. Leaderboard | Not started | |
@@ -22,7 +22,7 @@ Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind st
 
 - Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
 - `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
-- Primary schema is `db/schema.rb`. Models are `Club`, `Member`, `Match`, and `Ranking::Board`. Routes are still only `/up`. `bcrypt` is still commented out.
+- Primary schema is `db/schema.rb` (version `2026_11_27_165508`). Models are `Club`, `Member`, `Match`, `User`, `Session`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. Member, match, and user actions are stubs and do not write yet.
 - Ranking specs live under `spec/models` and use fixtures. `config.generators.system_tests` is nil until slice 5.
 
 ## Outcome of this rollout
@@ -145,6 +145,28 @@ Permission grid from section 8, implemented as written. An admin cannot create m
 5. Signing in and out still works for a secretary after the role column exists. The generator's happy path is not broken.
 
 **Left out:** member and match screens beyond the refusal specs (those can hit the controllers once the routes exist, or stub the actions). Prefer real routes that return forbidden over skipped examples. If the screens do not exist yet, add the routes and empty actions only as needed for the refusal specs, and build the forms in slices 3 and 4.
+
+**Status: passed** on 27 November 2026. A spec review and a decision audit were offered and not run.
+
+How it is built:
+
+- `bin/rails generate authentication`. `bcrypt` is uncommented. `SessionsController#create` is rate limited to 10 requests in 3 minutes per address. The 11th request is redirected to sign in and does not start a session. The window is the cache expiry. Tests use a memory store, cleared between examples, because the null store's `increment` does not count. Development uses the memory store. Production uses Solid Cache.
+- `User` belongs to a club. `role` is an enum: `viewer`, `secretary`, `admin`, default `viewer`. Email is normalised and unique across clubs. There is no cross-club staff account.
+- `can_record_matches?` and `can_manage_members?` are secretary only. `can_manage_users?` is admin only. `Authorization` returns 403 and does not run the action. A visitor is redirected to sign in. Open pages are the session form, the password reset pages, and `/up`.
+- Session routes are `new`, `create`, and `destroy`. Password routes are `new`, `create`, `edit`, and `update`. Root and `GET /leaderboard` render a placeholder that shows the role and a sign-out button. Member create, update, and delete, match create, and user index, create, update, and delete are real routes whose actions return 204 and write nothing.
+- Seeds create the Bracknell club. The admin is created only when `ADMIN_PASSWORD` is set (`ADMIN_EMAIL` defaults to `admin@example.com`). The password is not in the seed file. Without the variable, seed prints the console command and skips the account.
+- The concurrency spec deletes sessions and users before clubs. The new foreign key would otherwise reject `Club.delete_all`.
+
+What passed:
+
+1. A visitor is sent to sign in on every app page except the session form, the password reset pages, and `/up`: `spec/requests/sessions_spec.rb`. The same spec fails if a new app route is drawn and not listed.
+2. Each role against member create, update, and delete, match create, user management, and leaderboard read, including the admin "no" cells: `spec/requests/authorization_spec.rb`.
+3. A viewer or an admin who posts a match or a member change, and a secretary who posts a user change, gets 403 and the database is unchanged: `spec/requests/authorization_spec.rb`.
+4. The 11th session create within 3 minutes is refused, including a correct password. After the window, sign-in works again: `spec/requests/sessions_spec.rb`.
+5. A secretary can sign in and out after the role column exists: `spec/requests/sessions_spec.rb`.
+6. `bin/ci` on 27 November 2026: 48 examples, 0 failures.
+
+Interface polish on 27 November 2026: shared staff header, labelled sign-in and password recovery forms, accessible flash messages, and a styled placeholder leaderboard. Verified desktop (1280px) and mobile (375px) layouts in the browser, local admin sign-in and sign-out, the password update form with a valid token, and invalid-login feedback. Focused session and authorization request specs: 12 examples, 0 failures. Tailwind rebuilt; use `bin/dev` to keep generated utilities current.
 
 ### Slice 3. Members
 

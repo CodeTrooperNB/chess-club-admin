@@ -5,15 +5,11 @@ RSpec.describe Match, "recorded from several threads", type: :model do
   self.use_transactional_tests = false
 
   after do
-    Match.delete_all
-    Member.delete_all
-    Club.delete_all
+    clear_tables
   end
 
   it "leaves a contiguous board that replaying the match rows reproduces" do
-    Match.delete_all
-    Member.delete_all
-    Club.delete_all
+    clear_tables
 
     club = Club.create!(name: "Concurrent")
     8.times { |index| club.members.create!(name: "P#{index}", surname: "Player") }
@@ -50,6 +46,15 @@ RSpec.describe Match, "recorded from several threads", type: :model do
       )
     end
     expect(club.ladder.pluck(:id)).to eq(replayed)
+  end
+
+  # Sessions belong to a user, and users belong to a club, so both go before the club.
+  def clear_tables
+    Session.delete_all
+    Match.delete_all
+    Member.delete_all
+    User.delete_all
+    Club.delete_all
   end
 
   def start_together(work)

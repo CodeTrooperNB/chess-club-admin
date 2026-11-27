@@ -1,0 +1,14 @@
+<% content_for :title, "Reset password · Chess Club Admin" %>
+<section class="auth-panel" aria-labelledby="reset-title">
+  <p class="eyebrow">Account recovery</p>
+  <h1 id="reset-title">Forgot your password?</h1>
+  <p class="intro">Enter your staff email and we’ll send you a link to reset it.</p>
+  <%= form_with url: passwords_path, class: "auth-form" do |form| %>
+    <div class="field">
+      <%= form.label :email_address, "Email address" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "you@example.com", value: params[:email_address] %>
+    </div>
+    <%= form.submit "Email reset instructions", class: "button button-primary" %>
+  <% end %>
+  <p class="auth-note"><%= link_to "Back to sign in", new_session_path %></p>
+</section>

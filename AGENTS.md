@@ -10,9 +10,9 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 1 (ranking core) passed on 27 November 2026. Next is slice 2, authentication and roles. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 2 (authentication and roles) passed on 27 November 2026. Next is slice 3, members. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
-Still to build: auth and roles, member personal data and shredding, the match form, the leaderboard, mail and the nightly integrity job, then the security checklist.
+Still to build: member personal data and shredding, the match form, the leaderboard, mail and the nightly integrity job, then the security checklist.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
 
@@ -20,7 +20,7 @@ Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous p
 
 Rails 8.1, MySQL 8.0 via `mysql2` (do not move to 8.4), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable. No Redis. Tailwind stays even though the brainstorm does not name it.
 
-Authentication, when slice 2 starts, is `bin/rails generate authentication`. `bcrypt` stays commented out until then. Not Devise.
+Authentication is `bin/rails generate authentication`, with `bcrypt`. Not Devise.
 
 System tests stay off until slice 5. Use fixtures, not factories.
 
@@ -78,9 +78,15 @@ These are the choices that look easy to simplify and are not.
 
 `record!` reloads the players before it returns, so the objects the caller still holds show the new ranks.
 
-## Permissions, later
+## Permissions
 
-Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the leaderboard. Only a secretary creates or edits members, records matches, or deletes members. Only an admin manages users. An admin cannot do the secretary's job. Staff belong to one club. This is not built yet.
+Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the leaderboard. Only a secretary creates or edits members, records matches, or deletes members. Only an admin manages users. An admin cannot do the secretary's job. Staff belong to one club. The default role is viewer.
+
+`User#can_record_matches?`, `can_manage_members?`, and `can_manage_users?` are the checks. `Authorization` applies them as `before_action` guards and answers 403 without running the action. A visitor is redirected to sign in, except the session form, the password reset pages, and `/up`.
+
+Session creation allows 10 attempts in 3 minutes per address, then redirects back to sign in and does not start a session. The count lives in the cache. A lock wait does not apply. Nothing retries.
+
+The member, match, and user controllers are stubs. They return 204 and do not write. The forms are not built yet. The guards are already on those routes.
 
 ## Personal data, later
 
@@ -90,7 +96,7 @@ From slice 3, email and birthday are required and stored as ciphertext, with one
 
 From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
 
-There is no UI yet. When a slice changes screens, verify that flow in the browser.
+Sign-in, password reset, and a placeholder leaderboard exist. Member, match, and user screens do not. When a slice changes screens, verify that flow in the browser.
 
 ## One slice, one branch, one PR
 

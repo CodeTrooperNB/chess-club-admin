@@ -10,6 +10,7 @@
 
 # Ignore all environment files.
 /.env*
+!/.env.example
 
 # Ignore all logfiles and tempfiles.
 /log/*
@@ -61,3 +62,4 @@ capybara-*.html
 *.iml
 *.ipr
 *.iws
+.gstack/
