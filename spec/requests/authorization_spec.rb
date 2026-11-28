@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Authorisation", type: :request do
-  fixtures :clubs, :members, :users
+  fixtures :clubs, :members, :member_data_keys, :users
 
-  # Leaderboard is every signed-in role. Member and match writes are secretary. Staff management is admin.
+  # Leaderboard is every signed-in role. Members and matches are secretary. Staff management is admin.
   ACCESS = {
     leaderboard: %i[ viewer secretary admin ],
     members: %i[ secretary ],
@@ -21,7 +21,7 @@ RSpec.describe "Authorisation", type: :request do
         public_send(verb, path)
 
         if ACCESS.fetch(kind).include?(role)
-          expect(response).to have_http_status(kind == :leaderboard ? :ok : :no_content), "#{verb.upcase} #{path}"
+          expect(response).to have_http_status(allowed_status(verb, kind)), "#{verb.upcase} #{path}"
         else
           expect(response).to have_http_status(:forbidden), "#{verb.upcase} #{path}"
           expect(snapshot).to eq(before), "#{verb.upcase} #{path} changed the database"
@@ -93,6 +93,9 @@ RSpec.describe "Authorisation", type: :request do
     [
       [ :get, root_path, :leaderboard ],
       [ :get, leaderboard_path, :leaderboard ],
+      [ :get, members_path, :members ],
+      [ :get, new_member_path, :members ],
+      [ :get, edit_member_path(member), :members ],
       [ :post, members_path, :members ],
       [ :patch, member_path(member), :members ],
       [ :put, member_path(member), :members ],
@@ -104,6 +107,13 @@ RSpec.describe "Authorisation", type: :request do
       [ :put, user_path(staff), :users ],
       [ :delete, user_path(staff), :users ]
     ]
+  end
+
+  def allowed_status(verb, kind)
+    return :ok if kind == :leaderboard
+    return :no_content unless kind == :members
+
+    { get: :ok, delete: :redirect }.fetch(verb, :unprocessable_content)
   end
 
   def snapshot

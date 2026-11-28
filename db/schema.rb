@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_165508) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
   create_table "clubs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -34,6 +34,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_165508) do
     t.index ["winner_id"], name: "index_matches_on_winner_id"
   end
 
+  create_table "member_data_keys", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "member_id", null: false
+    t.binary "wrapped_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id"], name: "index_member_data_keys_on_member_id", unique: true
+  end
+
   create_table "members", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "club_id", null: false
     t.string "name", null: false
@@ -43,6 +51,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_165508) do
     t.datetime "removed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.binary "email_ciphertext", null: false
+    t.binary "birthday_ciphertext", null: false
+    t.binary "email_bindex", limit: 32
+    t.index ["club_id", "email_bindex"], name: "index_members_on_club_id_and_email_bindex", unique: true
     t.index ["club_id", "rank"], name: "index_members_on_club_id_and_rank", unique: true
   end
 
@@ -70,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_165508) do
   add_foreign_key "matches", "members", column: "first_member_id"
   add_foreign_key "matches", "members", column: "second_member_id"
   add_foreign_key "matches", "members", column: "winner_id"
+  add_foreign_key "member_data_keys", "members"
   add_foreign_key "members", "clubs"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "clubs"

@@ -12,7 +12,14 @@ RSpec.describe Match, "recorded from several threads", type: :model do
     clear_tables
 
     club = Club.create!(name: "Concurrent")
-    8.times { |index| club.members.create!(name: "P#{index}", surname: "Player") }
+    8.times do |index|
+      club.members.create!(
+        name: "P#{index}",
+        surname: "Player",
+        email: "p#{index}@concurrent.test",
+        birthday: "1990-01-01"
+      )
+    end
     initial_order = club.ladder.pluck(:id)
     pairs = [
       [ 0, 1, nil ],
@@ -52,6 +59,7 @@ RSpec.describe Match, "recorded from several threads", type: :model do
   def clear_tables
     Session.delete_all
     Match.delete_all
+    MemberDataKey.delete_all
     Member.delete_all
     User.delete_all
     Club.delete_all

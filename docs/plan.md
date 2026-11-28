@@ -10,7 +10,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 |---|---|---|
 | 1. Ranking core | Passed, 27 November 2026 | `bin/rspec`: 31 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
 | 2. Authentication and roles | Passed, 27 November 2026 | `bin/rspec`: 48 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
-| 3. Members | Not started | |
+| 3. Members | Passed, 28 November 2026 | `bin/ci`: 62 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 4. Record a match | Not started | |
 | 5. Leaderboard | Not started | |
 | 6. Jobs and export | Not started | |
@@ -22,7 +22,7 @@ Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind st
 
 - Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
 - `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
-- Primary schema is `db/schema.rb` (version `2026_11_27_165508`). Models are `Club`, `Member`, `Match`, `User`, `Session`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. Member, match, and user actions are stubs and do not write yet.
+- Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members. Match and user actions are stubs and do not write yet.
 - Ranking specs live under `spec/models` and use fixtures. `config.generators.system_tests` is nil until slice 5.
 
 ## Outcome of this rollout
@@ -187,6 +187,30 @@ Delete uses decision 3. The ladder close, `removed_at`, the key-row delete, and 
 7. A failed delete leaves the key row, the blind index, the ciphertext, and the ladder as they were.
 
 **Left out:** match form, leaderboard layout beyond whatever is needed to see the new rank. No key service and no backup purge.
+
+**Status: passed** on 28 November 2026. A decision audit on this branch adjusted three calls: an email or birthday write now takes the club lock and refuses the write when the key is gone; a removed member is a 404; a duplicate-index clash or a lock wait is an error the secretary can submit again. Birthday bounds, the email regex, the list columns, the migration backfill, and ciphertext binding were left open. A spec review was offered and not run.
+
+How it is built:
+
+- `db/migrate/20261128120000_add_member_personal_data.rb`. `email_ciphertext` and `birthday_ciphertext` are `NOT NULL`. `email_bindex` is a nullable 32-byte HMAC, unique with `club_id`. `member_data_keys` holds one wrapped data key per member.
+- `Member::Cipher` seals with AES-256-GCM. The credential `member_encryption.primary_key` wraps the data key only. Email is stored downcased and stripped. Birthday is stored as `YYYY-MM-DD`.
+- `Member#remove!` closes the ladder, sets `removed_at`, deletes the key row, and clears the blind index inside the club lock. The ciphertext columns are not written. A raised error rolls that back.
+- An email or birthday update locks the club, then locking-reads the member and the key, and holds that lock until the save commits. If the key is gone, the write is refused and the blind index stays null. `edit`, `update`, and `destroy` load active members. `RecordNotUnique` re-renders the form. `LockWaitTimeout` tells the secretary to submit again. Nothing retries.
+- `MembersController` permits `name`, `surname`, `email`, and `birthday` only. The list is the club ladder and does not read email or birthday. The edit form does.
+- Fixtures build ciphertext in ERB from one data key per address, shared with `member_data_keys.yml`.
+
+What passed:
+
+1. A secretary creates a member at the bottom, and the raw ciphertext does not contain the address or the date: `spec/requests/members_spec.rb`, `spec/models/member_personal_data_spec.rb`.
+2. Editing email and birthday leaves the rank and the data key row in place and changes the ciphertext and the blind index: `spec/models/member_personal_data_spec.rb`, `spec/requests/members_spec.rb`.
+3. Delete closes the ladder, keeps the name on the match, leaves the same ciphertext bytes, drops the key row, clears the blind index, and reading email or birthday raises: `spec/models/member_personal_data_spec.rb`.
+4. A posted `rank` or `games_played` is ignored: `spec/requests/members_spec.rb`. Direct assignment of ciphertext is rejected: `spec/models/member_personal_data_spec.rb`.
+5. Duplicate email in the club is rejected until the blind index is cleared. The same email is allowed in the other club: `spec/models/member_personal_data_spec.rb`, `spec/requests/members_spec.rb`.
+6. Viewer and admin still get 403 on member create, edit, and delete, and the database does not change: `spec/requests/authorization_spec.rb`, `spec/requests/members_spec.rb`.
+7. A `remove!` that fails while touching the club leaves the key, the blind index, the ciphertext, and the ladder as they were: `spec/models/member_personal_data_spec.rb`.
+8. An email save that is still in memory after `remove!` commits does not restore the blind index, and that email can be registered again. The save does not write while another connection holds the club lock: `spec/models/member_personal_data_spec.rb`, `spec/models/member_personal_data_concurrency_spec.rb`.
+9. A removed member's edit, update, and delete are 404. An edit that loses the race redirects to the list and does not render the form. A unique-index clash re-renders. A lock wait tells the secretary to submit again, and a real lock wait rolls `remove!` back: `spec/requests/members_spec.rb`, `spec/models/member_personal_data_concurrency_spec.rb`.
+10. `bin/ci` on 28 November 2026 after the audit adjustment: 72 examples, 0 failures. The earlier run, before this adjustment, was 62 examples, 0 failures.
 
 ### Slice 4. Record a match
 

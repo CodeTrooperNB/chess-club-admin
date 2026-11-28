@@ -1,9 +1,23 @@
+<% require Rails.root.join("spec/support/member_personal_data").to_s %>
+<% one = MemberPersonalData.for("one@bracknell.test") %>
+<% two = MemberPersonalData.for("two@bracknell.test") %>
+<% three = MemberPersonalData.for("three@bracknell.test") %>
+<% four = MemberPersonalData.for("four@bracknell.test") %>
+<% five = MemberPersonalData.for("five@bracknell.test") %>
+<% six = MemberPersonalData.for("six@bracknell.test") %>
+<% guest = MemberPersonalData.for("guest@reading.test") %>
 one:
   club: bracknell
   name: One
   surname: Player
   rank: 1
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(one.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(one.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(one.email_bindex) %>
 
 two:
   club: bracknell
@@ -11,6 +25,12 @@ two:
   surname: Player
   rank: 2
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(two.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(two.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(two.email_bindex) %>
 
 three:
   club: bracknell
@@ -18,6 +38,12 @@ three:
   surname: Player
   rank: 3
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(three.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(three.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(three.email_bindex) %>
 
 four:
   club: bracknell
@@ -25,6 +51,12 @@ four:
   surname: Player
   rank: 4
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(four.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(four.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(four.email_bindex) %>
 
 five:
   club: bracknell
@@ -32,6 +64,12 @@ five:
   surname: Player
   rank: 5
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(five.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(five.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(five.email_bindex) %>
 
 six:
   club: bracknell
@@ -39,6 +77,12 @@ six:
   surname: Player
   rank: 6
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(six.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(six.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(six.email_bindex) %>
 
 guest:
   club: reading
@@ -46,3 +90,9 @@ guest:
   surname: Player
   rank: 1
   games_played: 0
+  email_ciphertext: !binary |-
+    <%= Base64.strict_encode64(guest.email_ciphertext) %>
+  birthday_ciphertext: !binary |-
+    <%= Base64.strict_encode64(guest.birthday_ciphertext) %>
+  email_bindex: !binary |-
+    <%= Base64.strict_encode64(guest.email_bindex) %>

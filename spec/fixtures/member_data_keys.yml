@@ -1,0 +1,42 @@
+<% require Rails.root.join("spec/support/member_personal_data").to_s %>
+<% one = MemberPersonalData.for("one@bracknell.test") %>
+<% two = MemberPersonalData.for("two@bracknell.test") %>
+<% three = MemberPersonalData.for("three@bracknell.test") %>
+<% four = MemberPersonalData.for("four@bracknell.test") %>
+<% five = MemberPersonalData.for("five@bracknell.test") %>
+<% six = MemberPersonalData.for("six@bracknell.test") %>
+<% guest = MemberPersonalData.for("guest@reading.test") %>
+one:
+  member: one
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(one.wrapped_key) %>
+
+two:
+  member: two
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(two.wrapped_key) %>
+
+three:
+  member: three
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(three.wrapped_key) %>
+
+four:
+  member: four
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(four.wrapped_key) %>
+
+five:
+  member: five
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(five.wrapped_key) %>
+
+six:
+  member: six
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(six.wrapped_key) %>
+
+guest:
+  member: guest
+  wrapped_key: !binary |-
+    <%= Base64.strict_encode64(guest.wrapped_key) %>

@@ -4,6 +4,9 @@
     <div>
       <p class="eyebrow"><%= Current.user.club.name %></p>
       <h1 id="leaderboard-title">Leaderboard</h1>
+      <% if Current.user.can_manage_members? %>
+        <%= link_to "Members", members_path %>
+      <% end %>
     </div>
     <%= button_to "Sign out", session_path, method: :delete, class: "button button-secondary" %>
   </div>
