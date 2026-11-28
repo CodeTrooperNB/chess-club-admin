@@ -188,13 +188,14 @@ Delete uses decision 3. The ladder close, `removed_at`, the key-row delete, and 
 
 **Left out:** match form, leaderboard layout beyond whatever is needed to see the new rank. No key service and no backup purge.
 
-**Status: passed** on 28 November 2026. A spec review and a decision audit were offered and not run.
+**Status: passed** on 28 November 2026. A decision audit on this branch adjusted three calls: an email or birthday write now takes the club lock and refuses the write when the key is gone; a removed member is a 404; a duplicate-index clash or a lock wait is an error the secretary can submit again. Birthday bounds, the email regex, the list columns, the migration backfill, and ciphertext binding were left open. A spec review was offered and not run.
 
 How it is built:
 
 - `db/migrate/20261128120000_add_member_personal_data.rb`. `email_ciphertext` and `birthday_ciphertext` are `NOT NULL`. `email_bindex` is a nullable 32-byte HMAC, unique with `club_id`. `member_data_keys` holds one wrapped data key per member.
 - `Member::Cipher` seals with AES-256-GCM. The credential `member_encryption.primary_key` wraps the data key only. Email is stored downcased and stripped. Birthday is stored as `YYYY-MM-DD`.
 - `Member#remove!` closes the ladder, sets `removed_at`, deletes the key row, and clears the blind index inside the club lock. The ciphertext columns are not written. A raised error rolls that back.
+- An email or birthday update locks the club, then locking-reads the member and the key, and holds that lock until the save commits. If the key is gone, the write is refused and the blind index stays null. `edit`, `update`, and `destroy` load active members. `RecordNotUnique` re-renders the form. `LockWaitTimeout` tells the secretary to submit again. Nothing retries.
 - `MembersController` permits `name`, `surname`, `email`, and `birthday` only. The list is the club ladder and does not read email or birthday. The edit form does.
 - Fixtures build ciphertext in ERB from one data key per address, shared with `member_data_keys.yml`.
 
@@ -207,7 +208,9 @@ What passed:
 5. Duplicate email in the club is rejected until the blind index is cleared. The same email is allowed in the other club: `spec/models/member_personal_data_spec.rb`, `spec/requests/members_spec.rb`.
 6. Viewer and admin still get 403 on member create, edit, and delete, and the database does not change: `spec/requests/authorization_spec.rb`, `spec/requests/members_spec.rb`.
 7. A `remove!` that fails while touching the club leaves the key, the blind index, the ciphertext, and the ladder as they were: `spec/models/member_personal_data_spec.rb`.
-8. `bin/ci` on 28 November 2026: 62 examples, 0 failures.
+8. An email save that is still in memory after `remove!` commits does not restore the blind index, and that email can be registered again. The save does not write while another connection holds the club lock: `spec/models/member_personal_data_spec.rb`, `spec/models/member_personal_data_concurrency_spec.rb`.
+9. A removed member's edit, update, and delete are 404. An edit that loses the race redirects to the list and does not render the form. A unique-index clash re-renders. A lock wait tells the secretary to submit again, and a real lock wait rolls `remove!` back: `spec/requests/members_spec.rb`, `spec/models/member_personal_data_concurrency_spec.rb`.
+10. `bin/ci` on 28 November 2026 after the audit adjustment: 72 examples, 0 failures. The earlier run, before this adjustment, was 62 examples, 0 failures.
 
 ### Slice 4. Record a match
 

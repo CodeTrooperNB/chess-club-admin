@@ -172,6 +172,114 @@ RSpec.describe "Members", type: :request do
     end
   end
 
+  it "redirects an edit that loses the race to delete instead of rendering the form" do
+    sign_in_as users(:secretary)
+    member = members(:one)
+    ciphertext = Member.where(id: member.id).pick(:email_ciphertext).dup
+
+    allow_any_instance_of(Member).to receive(:update) do |receiver, _attrs|
+      receiver.errors.add(:base, "A removed member cannot be edited")
+      Member.find(receiver.id).remove!
+      false
+    end
+
+    patch member_path(member), params: {
+      member: { name: "Renamed", surname: "Person", email: "after@bracknell.test", birthday: "1992-02-02" }
+    }
+
+    expect(response).to redirect_to(members_path)
+    expect(flash[:alert]).to eq("A removed member cannot be edited")
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("after@bracknell.test")
+
+    stored = Member.find(member.id)
+    expect(stored.name).to eq("One")
+    expect(stored.email_bindex).to be_nil
+    expect(stored.email_ciphertext).to eq(ciphertext)
+  end
+
+  it "returns not found when the member is already removed" do
+    sign_in_as users(:secretary)
+    member = members(:six)
+    member.remove!
+    ciphertext = Member.where(id: member.id).pick(:email_ciphertext).dup
+
+    get edit_member_path(member)
+    expect(response).to have_http_status(:not_found)
+
+    patch member_path(member), params: {
+      member: { name: "No", surname: "Edit", email: "no@bracknell.example", birthday: "1991-01-01" }
+    }
+    expect(response).to have_http_status(:not_found)
+
+    delete member_path(member)
+    expect(response).to have_http_status(:not_found)
+
+    stored = Member.find(member.id)
+    expect(stored.name).to eq("Six")
+    expect(stored.email_bindex).to be_nil
+    expect(stored.email_ciphertext).to eq(ciphertext)
+    expect(MemberDataKey.find_by(member_id: member.id)).to be_nil
+  end
+
+  it "re-renders when the unique index rejects a duplicate email" do
+    sign_in_as users(:secretary)
+    allow_any_instance_of(Member).to receive(:email_is_unique_in_club)
+
+    expect {
+      post members_path, params: {
+        member: { name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01" }
+      }
+    }.not_to change(Member, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Email has already been taken")
+    expect(response.body).to include("Copy")
+  end
+
+  it "re-renders when an edit loses the unique index" do
+    sign_in_as users(:secretary)
+    member = members(:two)
+    allow_any_instance_of(Member).to receive(:email_is_unique_in_club)
+
+    patch member_path(member), params: {
+      member: { name: "Two", surname: "Player", email: "one@bracknell.test", birthday: "1992-02-02" }
+    }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("Email has already been taken")
+    expect(member.reload.email).to eq("two@bracknell.test")
+  end
+
+  it "asks the secretary to submit again when a lock wait stops the write" do
+    sign_in_as users(:secretary)
+    member = members(:one)
+    timeout = ActiveRecord::LockWaitTimeout.new("Lock wait timeout exceeded")
+
+    allow_any_instance_of(Member).to receive(:save).and_raise(timeout)
+    post members_path, params: {
+      member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+    }
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("The ladder was busy, so nothing was saved. Submit again.")
+
+    allow_any_instance_of(Member).to receive(:update).and_raise(timeout)
+    patch member_path(member), params: {
+      member: { name: "One", surname: "Player", email: "one-new@bracknell.test", birthday: "1991-01-01" }
+    }
+    expect(response).to redirect_to(members_path)
+    expect(flash[:alert]).to eq("The ladder was busy, so nothing was saved. Submit again.")
+    expect(member.reload.email).to eq("one@bracknell.test")
+
+    allow_any_instance_of(Member).to receive(:remove!).and_raise(timeout)
+    delete member_path(member)
+    expect(response).to redirect_to(members_path)
+    expect(flash[:alert]).to eq("The ladder was busy, so nothing was saved. Submit again.")
+    expect(member.reload.removed_at).to be_nil
+    expect(member.email_bindex).to be_present
+  end
+
   it "does not update a member from another club" do
     sign_in_as users(:secretary)
     guest = members(:guest)

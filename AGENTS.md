@@ -10,7 +10,7 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 3 (members) passed on 28 November 2026. Next is slice 4, recording a match. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 3 (members) passed on 28 November 2026. The decision audit on that branch adjusted the email and birthday lock and the member error responses. Next is slice 4, recording a match. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
 Still to build: the match form, the leaderboard, mail and the nightly integrity job, then the security checklist.
 
@@ -90,7 +90,7 @@ The member screens are real. A secretary lists, adds, edits, and removes members
 
 ## Personal data
 
-Email and birthday are required and stored as ciphertext, with one wrapped data key per member. The application key in credentials wraps that data key. It does not encrypt the fields itself. Delete destroys the key row and clears the blind index. It does not rewrite the ciphertext. A backup taken before the delete can still restore the data. This rollout does not add a key service. The member list and the leaderboard never read email or birthday. The edit form does. Details are plan decision 5.
+Email and birthday are required and stored as ciphertext, with one wrapped data key per member. The application key in credentials wraps that data key. It does not encrypt the fields itself. An email or birthday write locks the club row until that save commits, then locking-reads the member and the key. If the key is already gone, the write is refused and the blind index stays null. Delete destroys the key row and clears the blind index. It does not rewrite the ciphertext. A backup taken before the delete can still restore the data. This rollout does not add a key service. The member list and the leaderboard never read email or birthday. The edit form does. A removed member's edit, update, or delete is a 404. A duplicate blind index or a lock wait on these actions is an error on the form or the flash, and nothing retries. Details are plan decision 5.
 
 ## How to verify
 

@@ -121,6 +121,50 @@ RSpec.describe Member, "personal data", type: :model do
     expect(member.removed_at).to be_nil
   end
 
+  it "does not restore the blind index when an email save follows a committed delete" do
+    member = members(:one)
+    email_ciphertext = Member.where(id: member.id).pick(:email_ciphertext).dup
+    birthday_ciphertext = Member.where(id: member.id).pick(:birthday_ciphertext).dup
+    stale = Member.find(member.id)
+
+    member.remove!
+
+    saved = stale.update(
+      name: "Renamed",
+      surname: "Person",
+      email: "after-delete@bracknell.test",
+      birthday: "1992-02-02"
+    )
+
+    expect(saved).to be false
+    expect(stale.errors[:base]).to include("A removed member cannot be edited")
+
+    stored = Member.find(member.id)
+    expect(stored.name).to eq("One")
+    expect(stored.removed_at).to be_present
+    expect(stored.rank).to be_nil
+    expect(stored.email_bindex).to be_nil
+    expect(stored.email_ciphertext).to eq(email_ciphertext)
+    expect(stored.birthday_ciphertext).to eq(birthday_ciphertext)
+    expect(MemberDataKey.find_by(member_id: member.id)).to be_nil
+
+    created = clubs(:bracknell).members.create!(
+      name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01"
+    )
+    expect(created.email).to eq("one@bracknell.test")
+  end
+
+  it "still rejects rank when an email change reloads under the club lock" do
+    member = members(:two)
+
+    expect {
+      member.update!(rank: 1, email: "two-moved@bracknell.test", birthday: member.birthday)
+    }.to raise_error(ActiveRecord::RecordInvalid)
+
+    expect(member.reload.rank).to eq(2)
+    expect(member.email).to eq("two@bracknell.test")
+  end
+
   it "rejects edits to rank, games played, and ciphertext" do
     member = members(:two)
     email_ciphertext = Member.where(id: member.id).pick(:email_ciphertext).dup

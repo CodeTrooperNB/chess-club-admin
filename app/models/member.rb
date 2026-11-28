@@ -1,6 +1,7 @@
 # A player on one club ladder.
 # Create puts them last and ignores a supplied rank or games played.
 # Email and birthday are encrypted with this member's data key.
+# Changing either takes the club lock until the save commits, and does nothing if that key is gone.
 # remove! drops them off the ladder, deletes that key, and clears the blind index.
 # It leaves the ciphertext in place and keeps the row, so old matches still show their name.
 # update! cannot change rank, games played, club, or removed_at. A removed member cannot be edited.
@@ -30,6 +31,9 @@ class Member < ApplicationRecord
 
   scope :active, -> { where(removed_at: nil) }
 
+  KEPT_ASSIGNMENTS = %w[name surname rank games_played club_id removed_at].freeze
+  private_constant :KEPT_ASSIGNMENTS
+
   validates :name, :surname, presence: true
   validates :email, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }, if: :personal_data_required?
   validates :birthday, presence: true, if: :personal_data_required?
@@ -42,6 +46,7 @@ class Member < ApplicationRecord
   validate :personal_columns_come_from_writers, on: :update
 
   before_validation :append_to_ladder, on: :create
+  before_validation :lock_personal_write, on: :update
   before_save :write_personal_data
   after_create :touch_club
 
@@ -125,6 +130,48 @@ class Member < ApplicationRecord
 
     def touch_club
       club.touch
+    end
+
+    # Joins the save transaction, so the club lock is held until that save commits.
+    # The member and key reads are locking reads. A normal reload can keep a snapshot
+    # from before this waited, and then write the blind index onto a row whose key is gone.
+    def lock_personal_write
+      return unless @email_from_writer || @birthday_from_writer
+      return if club_id.nil?
+
+      assigned = changes_to_save.slice(*KEPT_ASSIGNMENTS).transform_values(&:last)
+      email_value = @email
+      birthday_value = @birthday
+      email_flag = @email_from_writer
+      birthday_flag = @birthday_from_writer
+
+      transaction do
+        Club.lock.find(club_id)
+        fresh = self.class.lock.find(id)
+        key_gone = MemberDataKey.lock.find_by(member_id: id).nil?
+        already_removed = fresh.removed_at.present?
+
+        fresh.attributes.each { |name, value| self[name] = value }
+        clear_changes_information
+        association(:data_key).reset
+
+        assigned.each { |attr, value| self[attr] = value }
+        if email_flag
+          @email_from_writer = true
+          @email = email_value
+          @email_plaintext = nil
+        end
+        if birthday_flag
+          @birthday_from_writer = true
+          @birthday = birthday_value
+          @birthday_plaintext = nil
+        end
+
+        if already_removed || key_gone
+          errors.add(:base, "A removed member cannot be edited")
+          throw :abort
+        end
+      end
     end
 
     def ladder_columns_stay_put
