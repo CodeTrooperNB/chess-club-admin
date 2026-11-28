@@ -12,7 +12,9 @@ RSpec.describe Member, type: :model do
   end
 
   it "appends a new member at n + 1" do
-    member = clubs(:bracknell).members.create!(name: "New", surname: "Player")
+    member = clubs(:bracknell).members.create!(
+      name: "New", surname: "Player", email: "new@bracknell.test", birthday: "1990-01-01"
+    )
 
     expect(member.rank).to eq(7)
     expect(member.games_played).to eq(0)
@@ -25,14 +27,17 @@ RSpec.describe Member, type: :model do
   it "starts the first member of an empty club at rank 1" do
     club = Club.create!(name: "Empty")
 
-    member = club.members.create!(name: "First", surname: "Player")
+    member = club.members.create!(
+      name: "First", surname: "Player", email: "first@empty.test", birthday: "1990-01-01"
+    )
 
     expect(member.rank).to eq(1)
   end
 
   it "ignores a rank and games played supplied on create" do
     member = clubs(:bracknell).members.create!(
-      name: "New", surname: "Player", rank: 1, games_played: 4, removed_at: Time.current
+      name: "New", surname: "Player", rank: 1, games_played: 4, removed_at: Time.current,
+      email: "supplied@bracknell.test", birthday: "1990-01-01"
     )
 
     expect(member.reload.rank).to eq(7)
@@ -114,6 +119,8 @@ RSpec.describe Member, type: :model do
         surname: "Player",
         rank: 1,
         games_played: 0,
+        email_ciphertext: "x",
+        birthday_ciphertext: "y",
         created_at: now,
         updated_at: now
       } ])

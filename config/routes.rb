@@ -4,7 +4,7 @@ Rails.application.routes.draw do
 
   root "leaderboard#show"
   resource :leaderboard, only: :show, controller: "leaderboard"
-  resources :members, only: %i[ create update destroy ]
+  resources :members, only: %i[ index new create edit update destroy ]
   resources :matches, only: :create
   resources :users, only: %i[ index create update destroy ]
 

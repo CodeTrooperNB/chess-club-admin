@@ -1,0 +1,7 @@
+<% content_for :title, "Add a member · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="member-form-title">
+  <p class="eyebrow"><%= Current.user.club.name %></p>
+  <h1 id="member-form-title">Add a member</h1>
+  <p class="intro">They join at the bottom of the ladder.</p>
+  <%= render "form" %>
+</section>

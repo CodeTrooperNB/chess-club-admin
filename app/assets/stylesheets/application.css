@@ -36,6 +36,9 @@ h2 { font-size: 28px; margin: 0 0 16px; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 10px 20px; border: 1px solid transparent; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s; }
 .button-primary { width: 100%; color: white; background: var(--accent); }
 .button-primary:hover { background: var(--accent-hover); }
+.button-primary.button-inline { width: auto; }
+a.button-primary, a.button-primary:visited { color: white; text-decoration: none; }
+a.button-primary:hover { text-decoration: none; }
 .button-secondary { background: transparent; border-color: #87978c; color: var(--ink); }
 .button-secondary:hover { background: #e5eae3; }
 .auth-note { margin: 28px 0 0; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); }
@@ -48,12 +51,26 @@ h2 { font-size: 28px; margin: 0 0 16px; }
 .role-badge { padding: 2px 12px; border-radius: 4px; background: #e1e9df; color: var(--accent); }
 .empty-state { padding: 72px 0; max-width: 520px; }
 .empty-state > p:last-child { color: var(--muted); margin: 0; }
+.member-form { display: grid; gap: 22px; max-width: 460px; }
+.rank-line { margin: 0; color: var(--muted); }
+.form-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.form-errors { padding: 16px 20px; border: 1px solid #d9aaa3; border-radius: 4px; background: #fff1ed; color: #802d27; }
+.form-errors p { margin: 0 0 8px; font-weight: 600; }
+.form-errors ul { margin: 0; padding-left: 20px; }
+.field_with_errors input { border-color: #802d27; }
+.table-wrap { overflow-x: auto; }
+.members-table { width: 100%; border-collapse: collapse; }
+.members-table th, .members-table td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.members-table th { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.members-table .actions { text-align: right; }
+.row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.row-actions .button_to { margin: 0; }
 @media (max-width: 600px) {
   .site-header { min-height: 76px; padding: 16px 20px; }
   .header-caption { display: none; }
   .page-shell { margin: 32px auto; width: calc(100% - 32px); }
   .auth-panel { padding: 28px 22px; }
-  .club-heading { align-items: flex-start; }
+  .club-heading { align-items: flex-start; flex-wrap: wrap; }
   .empty-state { padding: 48px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } }

@@ -1,0 +1,38 @@
+<%= form_with model: @member, class: "member-form" do |form| %>
+  <% if @member.errors.any? %>
+    <div class="form-errors" role="alert">
+      <p>Could not save this member.</p>
+      <ul>
+        <% @member.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if @member.persisted? %>
+    <p class="rank-line">Rank <%= @member.rank %></p>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, autofocus: !@member.persisted?, autocomplete: "given-name" %>
+  </div>
+  <div class="field">
+    <%= form.label :surname %>
+    <%= form.text_field :surname, required: true, autocomplete: "family-name" %>
+  </div>
+  <div class="field">
+    <%= form.label :email %>
+    <%= form.email_field :email, required: true, autocomplete: "email" %>
+  </div>
+  <div class="field">
+    <%= form.label :birthday %>
+    <%= form.date_field :birthday, required: true, autocomplete: "bday" %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit (@member.persisted? ? "Save changes" : "Add member"), class: "button button-primary button-inline" %>
+    <%= link_to "Cancel", members_path %>
+  </div>
+<% end %>

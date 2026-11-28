@@ -84,7 +84,10 @@ RSpec.describe "Sessions", type: :request do
     [
       [ :get, root_path ],
       [ :get, leaderboard_path ],
+      [ :get, members_path ],
       [ :post, members_path ],
+      [ :get, new_member_path ],
+      [ :get, edit_member_path(1) ],
       [ :patch, member_path(1) ],
       [ :put, member_path(1) ],
       [ :delete, member_path(1) ],
@@ -102,7 +105,10 @@ RSpec.describe "Sessions", type: :request do
     [
       "GET /",
       "GET /leaderboard",
+      "GET /members",
       "POST /members",
+      "GET /members/new",
+      "GET /members/:id/edit",
       "PATCH /members/:id",
       "PUT /members/:id",
       "DELETE /members/:id",
