@@ -5,7 +5,7 @@ Rails.application.routes.draw do
   root "leaderboard#show"
   resource :leaderboard, only: :show, controller: "leaderboard"
   resources :members, only: %i[ index new create edit update destroy ]
-  resources :matches, only: :create
+  resources :matches, only: %i[ new create show ]
   resources :users, only: %i[ index create update destroy ]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

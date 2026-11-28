@@ -100,6 +100,7 @@ RSpec.describe "Authorisation", type: :request do
       [ :patch, member_path(member), :members ],
       [ :put, member_path(member), :members ],
       [ :delete, member_path(member), :members ],
+      [ :get, new_match_path, :matches ],
       [ :post, matches_path, :matches ],
       [ :get, users_path, :users ],
       [ :post, users_path, :users ],
@@ -111,9 +112,11 @@ RSpec.describe "Authorisation", type: :request do
 
   def allowed_status(verb, kind)
     return :ok if kind == :leaderboard
-    return :no_content unless kind == :members
+    return :no_content if kind == :users
+    return :redirect if kind == :members && verb == :delete
+    return :ok if verb == :get
 
-    { get: :ok, delete: :redirect }.fetch(verb, :unprocessable_content)
+    :unprocessable_content
   end
 
   def snapshot

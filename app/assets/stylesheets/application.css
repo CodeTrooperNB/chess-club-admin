@@ -32,7 +32,8 @@ h2 { font-size: 28px; margin: 0 0 16px; }
 .field-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .field input { width: 100%; min-height: 48px; border: 1px solid #87978c; border-radius: 4px; padding: 10px 12px; background: white; color: var(--ink); font: inherit; }
 .field input::placeholder { color: #657269; opacity: 1; }
-.field input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.field input:focus, .field select:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.field select { width: 100%; min-height: 48px; border: 1px solid #87978c; border-radius: 4px; padding: 10px 12px; background: white; color: var(--ink); font: inherit; }
 .button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 10px 20px; border: 1px solid transparent; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s; }
 .button-primary { width: 100%; color: white; background: var(--accent); }
 .button-primary:hover { background: var(--accent-hover); }
@@ -57,7 +58,17 @@ a.button-primary:hover { text-decoration: none; }
 .form-errors { padding: 16px 20px; border: 1px solid #d9aaa3; border-radius: 4px; background: #fff1ed; color: #802d27; }
 .form-errors p { margin: 0 0 8px; font-weight: 600; }
 .form-errors ul { margin: 0; padding-left: 20px; }
-.field_with_errors input { border-color: #802d27; }
+.field_with_errors input, .field_with_errors select { border-color: #802d27; }
+.choices { margin: 0; padding: 0; border: 0; display: grid; gap: 4px; }
+.choices legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.choice input { width: 1.15rem; height: 1.15rem; min-height: 0; accent-color: var(--accent); }
+.rank-change { display: grid; gap: 0; margin: 0 0 28px; }
+.rank-change div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.rank-change dt { font-weight: 600; }
+.rank-change dd { margin: 4px 0 0; color: var(--muted); }
+.heading-actions, .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.nav-links { margin: 0; }
 .table-wrap { overflow-x: auto; }
 .members-table { width: 100%; border-collapse: collapse; }
 .members-table th, .members-table td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }

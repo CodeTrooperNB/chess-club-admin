@@ -17,7 +17,7 @@ class MembersController < ApplicationController
     @member = Current.user.club.members.build(member_params)
 
     if @member.save
-      redirect_to members_path, notice: "#{@member.name} #{@member.surname} joined the ladder at rank #{@member.rank}."
+      redirect_to members_path, notice: "#{@member.full_name} joined the ladder at rank #{@member.rank}."
     else
       render :new, status: :unprocessable_content
     end
@@ -34,7 +34,7 @@ class MembersController < ApplicationController
 
   def update
     if @member.update(member_params)
-      redirect_to members_path, notice: "#{@member.name} #{@member.surname} was updated."
+      redirect_to members_path, notice: "#{@member.full_name} was updated."
     elsif removed_member_edit?
       redirect_to members_path, alert: removed_member_alert
     else
@@ -53,7 +53,7 @@ class MembersController < ApplicationController
 
   def destroy
     @member.remove!
-    redirect_to members_path, notice: "#{@member.name} #{@member.surname} was removed from the ladder."
+    redirect_to members_path, notice: "#{@member.full_name} was removed from the ladder."
   rescue ActiveRecord::RecordInvalid => error
     alert = error.record.errors.full_messages.to_sentence.presence || "This member could not be removed."
     redirect_to members_path, alert: alert

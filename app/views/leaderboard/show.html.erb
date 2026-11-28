@@ -4,8 +4,15 @@
     <div>
       <p class="eyebrow"><%= Current.user.club.name %></p>
       <h1 id="leaderboard-title">Leaderboard</h1>
-      <% if Current.user.can_manage_members? %>
-        <%= link_to "Members", members_path %>
+      <% if Current.user.can_manage_members? || Current.user.can_record_matches? %>
+        <p class="nav-links">
+          <% if Current.user.can_manage_members? %>
+            <%= link_to "Members", members_path %>
+          <% end %>
+          <% if Current.user.can_record_matches? %>
+            <%= link_to "Record a match", new_match_path %>
+          <% end %>
+        </p>
       <% end %>
     </div>
     <%= button_to "Sign out", session_path, method: :delete, class: "button button-secondary" %>

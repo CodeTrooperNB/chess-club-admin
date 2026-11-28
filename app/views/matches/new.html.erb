@@ -1,0 +1,52 @@
+<% content_for :title, "Record a match · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="match-form-title">
+  <p class="eyebrow"><%= Current.user.club.name %></p>
+  <h1 id="match-form-title">Record a match</h1>
+  <p class="intro">Pick two players and the result. Nothing changes until the result is saved, and some results leave both players where they are.</p>
+
+  <%= form_with model: @match, class: "member-form" do |form| %>
+    <% if @match.errors.any? %>
+      <div class="form-errors" role="alert">
+        <p>Could not record this match.</p>
+        <ul>
+          <% @match.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <% options = @members.map { |member| [ "#{member.rank}. #{member.full_name}", member.id ] } %>
+
+    <div class="field">
+      <%= form.label :first_member_id, "First player" %>
+      <%= form.select :first_member_id, options, { include_blank: "Choose a player" }, required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :second_member_id, "Second player" %>
+      <%= form.select :second_member_id, options, { include_blank: "Choose a player" }, required: true %>
+    </div>
+
+    <fieldset class="choices">
+      <legend>Result</legend>
+      <label class="choice" for="match_result_first">
+        <%= radio_button_tag "match[result]", "first", @result == "first", id: "match_result_first", required: true %>
+        First player wins
+      </label>
+      <label class="choice" for="match_result_second">
+        <%= radio_button_tag "match[result]", "second", @result == "second", id: "match_result_second" %>
+        Second player wins
+      </label>
+      <label class="choice" for="match_result_draw">
+        <%= radio_button_tag "match[result]", "draw", @result == "draw", id: "match_result_draw" %>
+        Draw
+      </label>
+    </fieldset>
+
+    <div class="form-actions">
+      <%= form.submit "Record match", class: "button button-primary button-inline" %>
+      <%= link_to "Cancel", members_path %>
+    </div>
+  <% end %>
+</section>

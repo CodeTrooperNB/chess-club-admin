@@ -11,7 +11,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 1. Ranking core | Passed, 27 November 2026 | `bin/rspec`: 31 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
 | 2. Authentication and roles | Passed, 27 November 2026 | `bin/rspec`: 48 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
 | 3. Members | Passed, 28 November 2026 | `bin/ci`: 62 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
-| 4. Record a match | Not started | |
+| 4. Record a match | Passed, 28 November 2026 | `bin/ci`: 88 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 5. Leaderboard | Not started | |
 | 6. Jobs and export | Not started | |
 | 7. Security checklist | Not started | |
@@ -22,7 +22,7 @@ Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind st
 
 - Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
 - `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
-- Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members. Match and user actions are stubs and do not write yet.
+- Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members and records matches. User actions are stubs and do not write yet.
 - Ranking specs live under `spec/models` and use fixtures. `config.generators.system_tests` is nil until slice 5.
 
 ## Outcome of this rollout
@@ -227,6 +227,26 @@ Secretary picks two members and a result (first player wins, second player wins,
 5. Refreshing the create request does not apply a second rank change (the match create is not idempotent across distinct submissions; a browser resubmit that creates a second match is a second result). See the decision note below.
 
 **Left out:** live updates, email, CSV.
+
+**Decision note.** A saved result redirects with 303 See Other to its own page. Refreshing that page reads the saved result and does not move anyone. There is no idempotency key. Submitting the form again, including a browser resubmit of the original request, records another result and applies the ladder rules to the board as it stands then.
+
+**Status: passed** on 28 November 2026.
+
+How it is built:
+
+- `MatchesController` is the form. `Match.record!` is still the only writer. The secretary chooses two players and a result: first player wins, second player wins, or draw. `rank`, `games_played`, and `winner_id` are not accepted from the form.
+- A player id from outside the club, a blank player, or a blank result re-renders the form and writes nothing. The same player twice, or a removed player, is rejected by `record!` and the form shows that error. A lock wait asks the secretary to submit again. Nothing retries.
+- The result page is secretary-only and scoped to that club. It shows both names and the rank before and after. It does not read email or birthday. A removed player's name still shows.
+- The leaderboard and the member list link to the form for a secretary. A viewer and an admin do not see the link, and those routes answer 403.
+
+What passed:
+
+1. Recording 10th vs 16th with the underdog winning leaves those members at 11 and 13, and the match row stores those before/after ranks: `spec/requests/matches_spec.rb`.
+2. A draw between neighbours leaves ranks unchanged and increments both `games_played`: `spec/requests/matches_spec.rb`.
+3. The same member twice, a removed member, a member from another club, a missing player, or a missing result re-renders and writes nothing: `spec/requests/matches_spec.rb`.
+4. A viewer and an admin cannot open or record a match, and the database does not change: `spec/requests/matches_spec.rb`, `spec/requests/authorization_spec.rb`.
+5. Refreshing the result page does not record again. A second submission records a second result: `spec/requests/matches_spec.rb`. A visitor is sent to sign in for the new pages: `spec/requests/sessions_spec.rb`.
+6. `bin/ci` on 28 November 2026: 88 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green.
 
 ### Slice 5. Leaderboard
 
