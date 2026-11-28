@@ -35,8 +35,8 @@
               <td><%= member.surname %></td>
               <td>
                 <div class="row-actions">
-                  <%= link_to "Edit", edit_member_path(member), aria: { label: "Edit #{member.name} #{member.surname}" } %>
-                  <%= button_to "Remove", member_path(member), method: :delete, class: "button button-secondary", aria: { label: "Remove #{member.name} #{member.surname}" }, data: { turbo_confirm: "Remove #{member.name} #{member.surname} from the ladder?" } %>
+                  <%= link_to "Edit", edit_member_path(member), aria: { label: "Edit #{member.full_name}" } %>
+                  <%= button_to "Remove", member_path(member), method: :delete, class: "button button-secondary", aria: { label: "Remove #{member.full_name}" }, data: { turbo_confirm: "Remove #{member.full_name} from the ladder?" } %>
                 </div>
               </td>
             </tr>

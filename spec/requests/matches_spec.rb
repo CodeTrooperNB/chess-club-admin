@@ -279,6 +279,7 @@ RSpec.describe "Matches", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Record a match")
+    expect(response.body).to include("some results leave both players where they are")
     expect(response.body).to include("First player wins")
     expect(response.body).to include("Second player wins")
     expect(response.body).to include("Draw")

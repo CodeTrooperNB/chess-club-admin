@@ -31,6 +31,10 @@ class Member < ApplicationRecord
 
   scope :active, -> { where(removed_at: nil) }
 
+  def full_name
+    "#{name} #{surname}"
+  end
+
   KEPT_ASSIGNMENTS = %w[name surname rank games_played club_id removed_at].freeze
   private_constant :KEPT_ASSIGNMENTS
 

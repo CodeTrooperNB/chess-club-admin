@@ -6,11 +6,11 @@
 
   <dl class="rank-change">
     <div>
-      <dt><%= member_name(@match.first_member) %></dt>
+      <dt><%= @match.first_member.full_name %></dt>
       <dd><%= rank_movement(@match.first_member_rank_before, @match.first_member_rank_after) %></dd>
     </div>
     <div>
-      <dt><%= member_name(@match.second_member) %></dt>
+      <dt><%= @match.second_member.full_name %></dt>
       <dd><%= rank_movement(@match.second_member_rank_before, @match.second_member_rank_after) %></dd>
     </div>
   </dl>

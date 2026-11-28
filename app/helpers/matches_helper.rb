@@ -1,7 +1,7 @@
 module MatchesHelper
   def match_result_sentence(match)
-    first = member_name(match.first_member)
-    second = member_name(match.second_member)
+    first = match.first_member.full_name
+    second = match.second_member.full_name
 
     if match.winner_id.nil?
       "#{first} and #{second} drew."
@@ -18,9 +18,5 @@ module MatchesHelper
     else
       "Moved from #{before_rank.ordinalize} to #{after_rank.ordinalize}"
     end
-  end
-
-  def member_name(member)
-    "#{member.name} #{member.surname}"
   end
 end

@@ -2,7 +2,7 @@
 <section class="club-home" aria-labelledby="match-form-title">
   <p class="eyebrow"><%= Current.user.club.name %></p>
   <h1 id="match-form-title">Record a match</h1>
-  <p class="intro">Pick two players and the result. Ranks move when the result is saved.</p>
+  <p class="intro">Pick two players and the result. Nothing changes until the result is saved, and some results leave both players where they are.</p>
 
   <%= form_with model: @match, class: "member-form" do |form| %>
     <% if @match.errors.any? %>
@@ -16,7 +16,7 @@
       </div>
     <% end %>
 
-    <% options = @members.map { |member| [ "#{member.rank}. #{member.name} #{member.surname}", member.id ] } %>
+    <% options = @members.map { |member| [ "#{member.rank}. #{member.full_name}", member.id ] } %>
 
     <div class="field">
       <%= form.label :first_member_id, "First player" %>

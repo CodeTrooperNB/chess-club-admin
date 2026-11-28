@@ -3,6 +3,10 @@ require "rails_helper"
 RSpec.describe Member, type: :model do
   fixtures :clubs, :members
 
+  it "joins the name and the surname" do
+    expect(members(:one).full_name).to eq("One Player")
+  end
+
   it "does not change ranks when no match is recorded and no member is added or removed" do
     before = clubs(:bracknell).members.order(:id).pluck(:id, :rank)
 
