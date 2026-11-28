@@ -43,13 +43,13 @@ A second writer for `rank` is the debt this app cannot afford. So is a rank chan
 
 ### Comments in the file
 
-Put a short comment above each model, above `Ranking::Board`, and above each public writer (`record!`, `remove!`, `write_ranks!`, and the same kind of method when a later slice adds one). Say what the type is responsible for, and the constraint that the code does not make obvious. That comment is the context for the file. Do not narrate the method line by line.
+Put a short comment above each model, above `Ranking::Board`, and above each public writer (`record!`, `remove!`, `write_ranks!`, and the same kind of method when a later slice adds one). The words follow [How we describe the work](#how-we-describe-the-work). That comment is the context for the file. Do not narrate the method line by line.
 
-Private methods stay uncommented unless a constraint would be lost without the note. The lock held across the member insert is that kind of note.
+Private methods stay uncommented unless a rule would be lost without the note. The lock held across the member insert is that kind of note. Say that rule in club words: two people adding a player at the same moment still leave one continuous ladder, with the new player last.
 
 Comments describe the behavior in the file today. No slice numbers, no ticket ids, and no description of a later rollout. When the behavior changes, change the comment in the same edit.
 
-Use a plain `#` comment, the way Rails documents its own classes. Do not add a documentation gem, YARD tags, or a `app/services` directory so there is somewhere to hang a comment.
+Use a plain `#` comment. Do not add a documentation gem, YARD tags, or a `app/services` directory so there is somewhere to hang a comment.
 
 ## Ranking rules
 
@@ -98,13 +98,74 @@ From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at 
 
 Sign-in, password reset, a placeholder leaderboard, and the secretary member screens exist. Match and user screens do not. When a slice changes screens, verify that flow in the browser.
 
+## How we describe the work
+
+Comments, commit messages, and pull request descriptions are for a person who knows the club and has not read the code. Write them the way you would tell a secretary what changed. Use the words the club already uses: member, ladder, rank, match, result, draw, secretary, viewer, admin.
+
+The first sentence is what a person can now do, or what is now true. Then say what they see, and what stays the same when that matters. A rule that is easy to break still belongs in the note. Phrase it as what the club relies on.
+
+```
+# A player on one club's ladder.
+# Adding them puts them last. Removing them keeps their name on old results
+# and makes their email and birthday unreadable.
+```
+
+Leave class names, method names, file names, gem names, and slice numbers out of the sentence that carries the meaning. A reviewer who has never opened the Rails app should still be able to say whether the change matches the club's rules.
+
+### Comments
+
+A comment is present tense and talks about the club, not the implementation. One to three short sentences. The first is the outcome. Another is the rule a later edit must keep, when the code does not make that rule obvious.
+
+Skip a comment that only restates the name of the method. When the behavior changes, change the comment in the same edit.
+
+### Commits
+
+The subject is one sentence about the change a person at the club would notice. Write the whole sentence. A label such as "member form" or "encrypt email" is not a subject.
+
+```
+A secretary can add a member, and that member starts at the bottom of the ladder
+```
+
+Add a body when the subject cannot carry the whole change. Say what is now true, what the person sees, and what did not change. Name the person and the screen.
+
+```
+The secretary fills in a name, an email, and a birthday. The new player
+appears last. The email and birthday stay private, including after the
+player leaves. Old results still show the name.
+
+Ranks still move only when a result is recorded, or when someone joins
+or leaves.
+```
+
+The body is the story. It is not a list of files.
+
+### Pull requests
+
+Open with the same story, long enough that someone can review the change without opening the code. Use short paragraphs, in this order:
+
+1. What a person can do now, or what is now true, that was not true before.
+2. What they see, including anything that looks the same and has to stay the same.
+3. How you checked it, as who signed in, what they did, and what the ladder looked like afterwards. Name the commands you ran after that account, not in place of it.
+
+```
+A secretary can add, correct, and remove players in their own club.
+A new player starts last. Removing a player closes the gap above them,
+keeps their name on old results, and makes their email and birthday
+unreadable. A viewer and an admin still cannot change the list.
+
+Checked by signing in as the secretary and adding a player, editing
+their name, and removing them. The ladder stayed in one sequence.
+Two adds at the same moment still left one sequence. `bin/rspec` and
+`bin/ci` passed.
+```
+
 ## One slice, one branch, one PR
 
 Each slice is its own branch and its own pull request, so it can be reviewed on its own. Use a normal branch off `main`. Do not stack branches, and do not commit a slice straight to `main`.
 
 Start the branch before writing the slice. Name it for the slice, for example `slice-2-authentication`. Keep the branch to that slice. Record what passed in `docs/plan.md` on the same branch. Keep this file current when a decision or a writer changes. Do not paste the brainstorm back into either file.
 
-When the user is happy with the slice, push the branch and open the PR against `main`. The PR is the review. Do not merge it until they ask. The next slice starts from `main` after this one has merged.
+When the user is happy with the slice, push the branch and open the PR against `main`. The PR is the review. Write the description with [How we describe the work](#how-we-describe-the-work). Do not merge it until they ask. The next slice starts from `main` after this one has merged.
 
 ## Long form, by section
 
