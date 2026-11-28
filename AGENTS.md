@@ -10,9 +10,9 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 3 (members) passed on 28 November 2026. The decision audit on that branch adjusted the email and birthday lock and the member error responses. Next is slice 4, recording a match. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 4 (recording a match) passed on 28 November 2026. A secretary picks two players and a result, and the next page shows the ranks before and after. Refreshing that page does not record the result again. Next is slice 5, the leaderboard. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
-Still to build: the match form, the leaderboard, mail and the nightly integrity job, then the security checklist.
+Still to build: the leaderboard, mail and the nightly integrity job, then the security checklist.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
 
@@ -86,7 +86,7 @@ Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the 
 
 Session creation allows 10 attempts in 3 minutes per address, then redirects back to sign in and does not start a session. The count lives in the cache. A lock wait does not apply. Nothing retries.
 
-The member screens are real. A secretary lists, adds, edits, and removes members in their own club. Match and user controllers are still stubs. They return 204 and do not write. The guards are already on those routes.
+The member screens are real. A secretary lists, adds, edits, and removes members in their own club. A secretary records a match from the form. The result page shows each player's rank before and after. Refreshing that page does not record the result again. User management is still a stub. It returns 204 and does not write. The guards are already on those routes.
 
 ## Personal data
 
@@ -96,7 +96,7 @@ Email and birthday are required and stored as ciphertext, with one wrapped data 
 
 From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
 
-Sign-in, password reset, a placeholder leaderboard, and the secretary member screens exist. Match and user screens do not. When a slice changes screens, verify that flow in the browser.
+Sign-in, password reset, a placeholder leaderboard, the secretary member screens, and the match form exist. User management does not. When a slice changes screens, verify that flow in the browser.
 
 ## How we describe the work
 

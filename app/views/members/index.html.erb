@@ -5,7 +5,10 @@
       <p class="eyebrow"><%= Current.user.club.name %></p>
       <h1 id="members-title">Members</h1>
     </div>
-    <%= link_to "Add a member", new_member_path, class: "button button-primary button-inline" %>
+    <div class="heading-actions">
+      <%= link_to "Record a match", new_match_path %>
+      <%= link_to "Add a member", new_member_path, class: "button button-primary button-inline" %>
+    </div>
   </div>
 
   <% if @members.blank? %>
