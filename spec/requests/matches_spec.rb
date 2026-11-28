@@ -37,6 +37,18 @@ RSpec.describe "Matches", type: :request do
     expect(response.body).not_to include("rank16@bracknell.test")
   end
 
+  it "does not name a player who only shifted" do
+    sign_in_as users(:secretary)
+    extend_ladder_to(16)
+
+    post_match(first: player_at(10), second: player_at(16), result: "second")
+    follow_redirect!
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Rank16 Player beat Rank10 Player.")
+    expect(response.body).not_to include("Rank11 Player")
+  end
+
   it "records a draw between neighbours and counts the game for both" do
     sign_in_as users(:secretary)
 
@@ -295,6 +307,19 @@ RSpec.describe "Matches", type: :request do
     expect(response.body).to include(new_match_path)
     get members_path
     expect(response.body).to include(new_match_path)
+  end
+
+  it "leaves a removed player and a player from another club out of the dropdowns" do
+    sign_in_as users(:secretary)
+    members(:six).remove!
+
+    get new_match_path
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("1. One Player")
+    expect(response.body).to include("5. Five Player")
+    expect(response.body).not_to include("Six Player")
+    expect(response.body).not_to include("Guest Player")
   end
 
   %i[ viewer admin ].each do |role|
