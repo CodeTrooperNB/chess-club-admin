@@ -50,10 +50,11 @@ class Member < ApplicationRecord
   validate :personal_columns_come_from_writers, on: :update
 
   before_validation :append_to_ladder, on: :create
+  before_validation :lock_club_for_visible_name, on: :update
   before_validation :lock_personal_write, on: :update
   before_save :write_personal_data
   after_create :touch_club
-  after_update :touch_club
+  after_update :touch_club, if: :visible_name_changed?
   after_create_commit :refresh_open_board
   after_update_commit :refresh_open_board_for_visible_name, if: :visible_name_changed?
 
@@ -140,6 +141,14 @@ class Member < ApplicationRecord
     # The cached ladder is keyed on the club row, so a new or renamed player refreshes that row.
     def touch_club
       club.touch
+    end
+
+    # A new name takes the club lock before this player is saved, same as a match.
+    def lock_club_for_visible_name
+      return if club_id.nil?
+      return unless will_save_change_to_name? || will_save_change_to_surname?
+
+      Club.lock.find(club_id)
     end
 
     def visible_name_changed?
