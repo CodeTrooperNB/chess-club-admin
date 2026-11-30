@@ -37,6 +37,9 @@ class MatchesController < ApplicationController
   rescue ActiveRecord::LockWaitTimeout
     @match.errors.add(:base, "The ladder was busy, so nothing was saved. Submit again.")
     render :new, status: :unprocessable_content
+  rescue Club::BoardRefreshFailed => error
+    redirect_to match_path(error.record), status: :see_other,
+      alert: "The result is saved, but the open board did not update. Reload it."
   end
 
   def show

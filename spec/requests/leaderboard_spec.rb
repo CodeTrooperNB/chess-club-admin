@@ -106,7 +106,7 @@ RSpec.describe "Leaderboard", type: :request do
 
   it "still saves the result when the open leaderboard cannot refresh" do
     sign_in_as users(:secretary)
-    allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to).and_raise(IOError, "cable down")
+    expect(Turbo::StreamsChannel).to receive(:broadcast_replace_to).exactly(3).times.and_raise(IOError, "cable down")
 
     expect {
       post_match(first: members(:two), second: members(:one), result: "first")
@@ -118,7 +118,24 @@ RSpec.describe "Leaderboard", type: :request do
 
     follow_redirect!
     expect(response).to have_http_status(:ok)
+    expect(response.body).to include("The result is saved, but the open board did not update. Reload it.")
     expect(response.body).to include("Two Player beat One Player.")
+  end
+
+  it "tells the secretary a new player was saved when the open board cannot refresh" do
+    sign_in_as users(:secretary)
+    expect(Turbo::StreamsChannel).to receive(:broadcast_replace_to).exactly(3).times.and_raise(IOError, "cable down")
+
+    expect {
+      post members_path, params: {
+        member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+      }
+    }.to change(Member, :count).by(1)
+
+    expect(response).to redirect_to(members_path)
+    follow_redirect!
+    expect(response.body).to include("The change is saved, but the open board did not update. Reload it.")
+    expect(response.body).to include("Ada")
   end
 
   it "shows a renamed player on the next visit" do

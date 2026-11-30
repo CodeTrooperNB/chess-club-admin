@@ -66,7 +66,7 @@ class Match < ApplicationRecord
 
   private
     def refresh_open_leaderboard
-      club.refresh_open_boards!
+      club.refresh_open_boards!(self)
     end
 
     def players_can_play

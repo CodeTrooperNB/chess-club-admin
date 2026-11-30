@@ -117,7 +117,7 @@ class Member < ApplicationRecord
       locked_club.touch
       self
     end
-    club.refresh_open_boards!
+    club.refresh_open_boards!(self)
     self
   end
 
@@ -158,7 +158,7 @@ class Member < ApplicationRecord
     # Adding a player and renaming a player both refresh an open board.
     # These stay separate callbacks, because one shared name would drop the add.
     def refresh_open_board
-      club.refresh_open_boards!
+      club.refresh_open_boards!(self)
     end
 
     def refresh_open_board_for_visible_name
