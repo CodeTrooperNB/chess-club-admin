@@ -33,6 +33,32 @@ RSpec.describe "Leaderboard", type: :request do
     expect(response.body).not_to include(%(href="#{new_match_path}"))
   end
 
+  it "tells an open board when a player joins, is renamed, or leaves" do
+    sign_in_as users(:secretary)
+
+    expect {
+      post members_path, params: {
+        member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+      }
+    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+
+    expect {
+      patch member_path(members(:one)), params: {
+        member: { name: "One", surname: "Player", email: "one-new@bracknell.test", birthday: "1990-01-01" }
+      }
+    }.not_to have_broadcasted_to(clubs(:bracknell).to_gid_param)
+
+    expect {
+      patch member_path(members(:two)), params: {
+        member: { name: "Renamed", surname: "Player", email: "two@bracknell.test", birthday: "1990-01-01" }
+      }
+    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+
+    expect {
+      delete member_path(members(:four))
+    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+  end
+
   it "shows a new player at the bottom and closes the gap when a player leaves" do
     sign_in_as users(:secretary)
 

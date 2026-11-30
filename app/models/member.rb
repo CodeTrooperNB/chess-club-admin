@@ -54,6 +54,8 @@ class Member < ApplicationRecord
   before_save :write_personal_data
   after_create :touch_club
   after_update :touch_club
+  after_create_commit :refresh_open_board
+  after_update_commit :refresh_open_board_for_visible_name, if: :visible_name_changed?
 
   # Normalizes the address. The save encrypts it with this member's data key and refreshes the blind index.
   def email=(value)
@@ -114,6 +116,8 @@ class Member < ApplicationRecord
       locked_club.touch
       self
     end
+    club.refresh_open_boards!
+    self
   end
 
   def reload(...)
@@ -136,6 +140,20 @@ class Member < ApplicationRecord
     # The cached ladder is keyed on the club row, so a new or renamed player refreshes that row.
     def touch_club
       club.touch
+    end
+
+    def visible_name_changed?
+      saved_change_to_name? || saved_change_to_surname?
+    end
+
+    # Adding a player and renaming a player both refresh an open board.
+    # These stay separate callbacks, because one shared name would drop the add.
+    def refresh_open_board
+      club.refresh_open_boards!
+    end
+
+    def refresh_open_board_for_visible_name
+      refresh_open_board
     end
 
     # Joins the save transaction, so the club lock is held until that save commits.

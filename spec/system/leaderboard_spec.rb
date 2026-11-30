@@ -84,7 +84,15 @@ RSpec.describe "Open leaderboard", type: :system do
       page.execute_script("arguments[0].value = arguments[1]", birthday, "1990-12-03")
       click_button "Add member"
       expect(page).to have_content("Ada Lovelace joined the ladder at rank 17")
+    end
 
+    Capybara.using_session(:viewer) do
+      expect(page).to have_css("#club-leaderboard tbody tr", count: 17, wait: 5)
+      expect(page).to have_css("#club-leaderboard tbody tr:last-child td:nth-child(2)", exact_text: "Ada")
+      expect(find("#club-leaderboard tbody tr", text: "Rank10")).to have_css("td:nth-child(1)", exact_text: "10")
+    end
+
+    Capybara.using_session(:secretary) do
       visit new_match_path
       select "10. Rank10 Player", from: "First player"
       select "16. Rank16 Player", from: "Second player"
