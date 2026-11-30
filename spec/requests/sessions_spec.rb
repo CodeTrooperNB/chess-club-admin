@@ -21,6 +21,28 @@ RSpec.describe "Sessions", type: :request do
     expect(response).to redirect_to(new_session_path)
   end
 
+  it "closes the open board for this sign-in before the session is deleted" do
+    sign_in_as users(:secretary)
+    signed_in = users(:secretary).sessions.order(:id).last
+    remote = instance_double(ActionCable::RemoteConnections::RemoteConnection, disconnect: nil)
+    still_signed_in = nil
+
+    expect(ActionCable.server.remote_connections).to receive(:where).with(
+      current_user: users(:secretary),
+      session_id: signed_in.id
+    ).and_return(remote)
+    expect(remote).to receive(:disconnect).with(reconnect: false) do
+      still_signed_in = Session.exists?(signed_in.id)
+    end
+
+    delete session_path
+
+    expect(still_signed_in).to be true
+    expect(Session.exists?(signed_in.id)).to be false
+    expect(cookies[:session_id]).to be_blank
+    expect(response).to redirect_to(new_session_path)
+  end
+
   it "rejects a wrong password" do
     post session_path, params: { email_address: users(:secretary).email_address, password: "wrong" }
 

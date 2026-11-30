@@ -1,0 +1,30 @@
+<div id="club-ladder" data-board-version="<%= version %>">
+  <% cache [club, :ladder] do %>
+    <% players = club.ladder.to_a %>
+    <h2 id="ladder-heading">Club ladder</h2>
+    <% if players.empty? %>
+      <p class="empty-note">No players on the ladder yet.</p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="members-table">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Name</th>
+              <th scope="col">Surname</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% players.each do |player| %>
+              <tr>
+                <td><%= player.rank %></td>
+                <td><%= player.name %></td>
+                <td><%= player.surname %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  <% end %>
+</div>

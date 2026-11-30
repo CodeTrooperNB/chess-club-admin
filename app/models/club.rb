@@ -2,6 +2,17 @@
 class Club < ApplicationRecord
   # InnoDB checks the unique index immediately, so a shift parks rows above any real rank first.
   RANK_OFFSET = 100_000
+  REFRESH_ATTEMPTS = 3
+
+  # The saved change stands. The secretary is told the open board did not update.
+  class BoardRefreshFailed < StandardError
+    attr_reader :record
+
+    def initialize(record)
+      @record = record
+      super("Open board did not update")
+    end
+  end
 
   has_many :members, dependent: :restrict_with_error
   has_many :matches, dependent: :restrict_with_error
@@ -11,6 +22,36 @@ class Club < ApplicationRecord
 
   def ladder
     members.active.order(:rank)
+  end
+
+  # The last three results, newest first. Older results stay saved and are not listed.
+  def recent_results
+    matches.includes(:first_member, :second_member).order(created_at: :desc, id: :desc).limit(3)
+  end
+
+  # An open board shows the current ladder and the last three results.
+  # The results list itself stays put, so it remains open.
+  # The version is the club row's time, so a late older refresh can be ignored.
+  # A failed refresh is tried again. The saved change still stands.
+  def refresh_open_boards!(record = nil)
+    attempts = 0
+
+    begin
+      attempts += 1
+      reload
+      version = board_version
+      replace_open_board("club-ladder", "leaderboard/ladder", version)
+      replace_open_board("recent-results-body", "leaderboard/recent_results", version)
+    rescue StandardError => error
+      Rails.logger.error("Leaderboard refresh failed: #{error.class}: #{error.message}")
+      retry if attempts < REFRESH_ATTEMPTS
+
+      raise BoardRefreshFailed.new(record)
+    end
+  end
+
+  def board_version
+    updated_at.utc.strftime("%Y%m%d%H%M%S%6N")
   end
 
   # Assigns [member, new_rank] pairs inside the caller's transaction.
@@ -35,4 +76,9 @@ class Club < ApplicationRecord
       end
     end
   end
+
+  private
+    def replace_open_board(target, partial, version)
+      broadcast_replace_to(self, target: target, partial: partial, locals: { club: self, version: version })
+    end
 end

@@ -2,7 +2,7 @@
 <section class="club-home" aria-labelledby="leaderboard-title">
   <div class="club-heading">
     <div>
-      <p class="eyebrow"><%= Current.user.club.name %></p>
+      <p class="eyebrow"><%= @club.name %></p>
       <h1 id="leaderboard-title">Leaderboard</h1>
       <% if Current.user.can_manage_members? || Current.user.can_record_matches? %>
         <p class="nav-links">
@@ -21,9 +21,7 @@
     <span><%= Current.user.email_address %></span>
     <span class="role-badge">Signed in as <%= Current.user.role %>.</span>
   </div>
-  <div class="empty-state">
-    <p class="eyebrow">Club ladder</p>
-    <h2>The board is taking shape</h2>
-    <p>The leaderboard and recent results will appear here when they’re available.</p>
-  </div>
+
+  <%= turbo_stream_from @club %>
+  <%= render "board", club: @club %>
 </section>

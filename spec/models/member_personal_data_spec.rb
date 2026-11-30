@@ -178,4 +178,31 @@ RSpec.describe Member, "personal data", type: :model do
     expect { member.update!(email_ciphertext: "direct") }.to raise_error(ActiveRecord::RecordInvalid)
     expect(Member.where(id: member.id).pick(:email_ciphertext)).to eq(email_ciphertext)
   end
+
+  it "locks the club before a new name is saved, and an email change leaves the club time alone" do
+    member = members(:one)
+    club = member.club
+    stamp = club.reload.updated_at
+
+    member.update!(email: "one-new@bracknell.test")
+    expect(club.reload.updated_at).to eq(stamp)
+
+    statements = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |_name, _start, _finish, _id, payload|
+      statements << payload[:sql]
+    end
+    Member.find(member.id).update!(name: "Renamed")
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+
+    club_lock = statements.index { |sql| sql.include?("FOR UPDATE") && sql.include?("clubs") }
+    member_update = statements.index { |sql| sql.include?("UPDATE") && sql.include?("members") }
+    expect(club_lock).not_to be_nil
+    expect(member_update).not_to be_nil
+    expect(club_lock).to be < member_update
+    expect(club.reload.updated_at).to be > stamp
+
+    stamp = club.reload.updated_at
+    Member.find(member.id).update!(surname: "Person")
+    expect(club.reload.updated_at).to be > stamp
+  end
 end

@@ -12,6 +12,8 @@ class Match < ApplicationRecord
 
   validate :players_can_play
 
+  after_create_commit :refresh_open_leaderboard
+
   # Saves a result for two members of this club and applies the ladder rules under the club lock.
   # Both players' games played go up, including a draw or a favourite win.
   # Raises ActiveRecord::RecordInvalid, and writes nothing, when the players or the winner are not allowed.
@@ -63,6 +65,10 @@ class Match < ApplicationRecord
   end
 
   private
+    def refresh_open_leaderboard
+      club.refresh_open_boards!(self)
+    end
+
     def players_can_play
       return if first_member.nil? || second_member.nil? || club.nil?
 

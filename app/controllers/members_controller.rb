@@ -27,6 +27,8 @@ class MembersController < ApplicationController
   rescue ActiveRecord::LockWaitTimeout
     @member.errors.add(:base, ladder_busy_alert)
     render :new, status: :unprocessable_content
+  rescue Club::BoardRefreshFailed
+    redirect_to members_path, alert: board_refresh_alert
   end
 
   def edit
@@ -49,6 +51,8 @@ class MembersController < ApplicationController
     end
   rescue ActiveRecord::LockWaitTimeout
     redirect_to members_path, alert: ladder_busy_alert
+  rescue Club::BoardRefreshFailed
+    redirect_to members_path, alert: board_refresh_alert
   end
 
   def destroy
@@ -59,6 +63,8 @@ class MembersController < ApplicationController
     redirect_to members_path, alert: alert
   rescue ActiveRecord::LockWaitTimeout
     redirect_to members_path, alert: ladder_busy_alert
+  rescue Club::BoardRefreshFailed
+    redirect_to members_path, alert: board_refresh_alert
   end
 
   private
@@ -78,6 +84,10 @@ class MembersController < ApplicationController
 
     def ladder_busy_alert
       "The ladder was busy, so nothing was saved. Submit again."
+    end
+
+    def board_refresh_alert
+      "The change is saved, but the open board did not update. Reload it."
     end
 
     # No member key is an empty member. require would raise ParameterMissing instead.
