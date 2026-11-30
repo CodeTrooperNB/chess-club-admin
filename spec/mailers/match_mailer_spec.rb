@@ -54,7 +54,7 @@ RSpec.describe "Result mail", type: :mailer do
 
     expect {
       record_upset
-    }.to raise_error(RuntimeError, "mail failed")
+    }.to raise_error(Match::ResultMailFailed)
 
     match = Match.order(:id).last
     expect(match).to be_present

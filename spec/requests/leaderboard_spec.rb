@@ -125,6 +125,36 @@ RSpec.describe "Leaderboard", type: :request do
     expect(response.body).to include("Two Player beat One Player.")
   end
 
+  it "tells the secretary the result is saved when the players cannot be emailed" do
+    sign_in_as users(:secretary)
+    allow(MatchMailer).to receive(:rank_change).and_raise(RuntimeError, "mail failed")
+
+    expect {
+      post_match(first: members(:two), second: members(:one), result: "first")
+    }.to change(Match, :count).by(1)
+
+    expect(response).to redirect_to(match_path(Match.order(:id).last))
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("The result is saved, but the players were not emailed.")
+    expect(response.body).to include("Two Player beat One Player.")
+  end
+
+  it "still says the result is saved when the open board and the email both fail" do
+    sign_in_as users(:secretary)
+    expect(Turbo::StreamsChannel).to receive(:broadcast_replace_to).exactly(3).times.and_raise(IOError, "cable down")
+    allow(MatchMailer).to receive(:rank_change).and_raise(RuntimeError, "mail failed")
+
+    expect {
+      post_match(first: members(:two), second: members(:one), result: "first")
+    }.to change(Match, :count).by(1)
+
+    expect(response).to redirect_to(match_path(Match.order(:id).last))
+    follow_redirect!
+    expect(response.body).to include("The result is saved, but the open board did not update. Reload it.")
+    expect(response.body).not_to include("The result is saved, but the players were not emailed.")
+  end
+
   it "tells the secretary a new player was saved when the open board cannot refresh" do
     sign_in_as users(:secretary)
     expect(Turbo::StreamsChannel).to receive(:broadcast_replace_to).exactly(3).times.and_raise(IOError, "cable down")

@@ -2,6 +2,16 @@
 # A nil winner is a draw. record! is the only way to create a match.
 # After the result is saved, each player is emailed their rank change. The address is read when the message is sent.
 class Match < ApplicationRecord
+  # The result is saved. The players were not emailed.
+  class ResultMailFailed < StandardError
+    attr_reader :record
+
+    def initialize(record)
+      @record = record
+      super("The result is saved, but the players were not emailed")
+    end
+  end
+
   belongs_to :club
   belongs_to :first_member, class_name: "Member", inverse_of: :matches_as_first_member
   belongs_to :second_member, class_name: "Member", inverse_of: :matches_as_second_member
@@ -18,7 +28,7 @@ class Match < ApplicationRecord
   # Saves a result for two members of this club and applies the ladder rules under the club lock.
   # Both players' games played go up, including a draw or a favourite win.
   # Raises ActiveRecord::RecordInvalid, and writes nothing, when the players or the winner are not allowed.
-  # A failure to queue or send the email does not undo the result.
+  # A failure to queue or send the email does not undo the result. The secretary is told the result is saved.
   def self.record!(club:, first_member:, second_member:, winner: nil)
     club.with_lock do
       first_member.reload
@@ -68,9 +78,23 @@ class Match < ApplicationRecord
 
   private
     def refresh_open_leaderboard
-      club.refresh_open_boards!(self)
-    ensure
+      board_failed = false
+
+      begin
+        club.refresh_open_boards!(self)
+      rescue Club::BoardRefreshFailed
+        board_failed = true
+        raise
+      ensure
+        queue_result_mail_after_the_board(board_failed)
+      end
+    end
+
+    def queue_result_mail_after_the_board(board_failed)
       queue_result_mail
+    rescue StandardError => error
+      Rails.logger.error("Result email was not queued: #{error.class}: #{error.message}")
+      raise ResultMailFailed.new(self) unless board_failed
     end
 
     def queue_result_mail
