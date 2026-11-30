@@ -10,7 +10,7 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 5 (the leaderboard) passed on 30 November 2026. A signed-in viewer, secretary, or admin sees the ladder and the last three results. Recording a match updates an open board without a reload. Next is slice 6, mail and the nightly integrity job. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 5 (the leaderboard) passed on 30 November 2026. A signed-in viewer, secretary, or admin sees the ladder and the last three results. An open board updates when a match is recorded, or when a player joins, is renamed, or leaves. Next is slice 6, mail and the nightly integrity job. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
 Still to build: mail and the nightly integrity job, then the security checklist.
 
@@ -73,7 +73,8 @@ These are the choices that look easy to simplify and are not.
 - **`games_played` goes up for both players on every result**, including a draw and a favourite win.
 - **Create ignores a supplied rank, games played, or `removed_at`.** The model appends the member. An update of `rank`, `games_played`, `club_id`, or `removed_at` fails validation. The writers use `update_columns` on purpose. On Rails 8.1, `attr_readonly` also blocks `update_columns`, which is why `Member` does not use it for those columns.
 - **Delete is `Member#remove!`.** It sets `removed_at`, sets `rank` to `NULL`, deletes the `member_data_keys` row, clears `email_bindex`, and closes the gap in one transaction. It does not rewrite the ciphertext. MySQL allows many nulls in a unique index, which is what makes a null rank and a null blind index possible. Name and surname stay, so old matches still show the player. Hard `destroy` is refused when a match references the member (`dependent: :restrict_with_error`). Reading email or birthday after the key row is gone raises `Member::ShreddedAttribute`.
-- **The club row is touched** inside the same transaction as a rank change, and when a player is added or renamed. The leaderboard cache uses that timestamp. If an open board cannot refresh, the saved result still stands and the next visit shows it. Nothing retries.
+- **The club row is touched** inside the same transaction as a rank change, and when a player is added, renamed, or removed. An email or birthday change does not touch it. The leaderboard cache uses that timestamp. A name change waits for the club lock before the player row, same as a match.
+- **An open board** updates after a match and after a player joins, is renamed, or leaves. Recent results stays open. An older refresh does not cover a newer ladder. If a refresh fails, it is tried again, the saved change still stands, and the secretary is told to reload the board. Signing out closes the open board on that device. Another signed-in device stays open.
 - **Failure.** One transaction. Any error rolls the rank writes back. Nothing retries. A lock wait surfaces as the database error. The second of two concurrent results waits on the club row, then applies the rules to the board the first one committed.
 
 `record!` reloads the players before it returns, so the objects the caller still holds show the new ranks.

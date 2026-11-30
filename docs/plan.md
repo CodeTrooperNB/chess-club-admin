@@ -276,8 +276,11 @@ What passed:
 4. A visitor is sent to sign in and does not see the ladder or the recent results: `spec/requests/leaderboard_spec.rb`.
 5. Adding a player puts them last. Removing a player closes the gap. Renaming a player shows the new name on the next visit: `spec/requests/leaderboard_spec.rb`.
 6. A secretary signs in, adds Ada Lovelace at rank 17, and records 10th against 16th with the lower player winning. The open viewer board shows Rank10 at 11, Rank16 at 13, and Ada last. The disclosure shows "Rank16 Player beat Rank10 Player." and both moves. The viewer has no record link, and the match form is not there: `spec/system/leaderboard_spec.rb`. The same page at 390px wide and at 1280px wide still shows the ladder.
-7. If the open board cannot refresh, the result still stands and the next visit shows it: `spec/requests/leaderboard_spec.rb`.
-8. `bin/ci` on 30 November 2026: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green.
+7. If the open board cannot refresh, the saved change still stands. The refresh is tried again, and the secretary is told to reload the board: `spec/requests/leaderboard_spec.rb`.
+8. An open board updates when a player joins, is renamed, or leaves. An email change does not refresh it: `spec/requests/leaderboard_spec.rb` and `spec/system/leaderboard_spec.rb`.
+9. A name change waits for the club lock. An email change leaves the club time alone: `spec/models/member_personal_data_spec.rb`.
+10. Signing out closes the open board on that device. Another device signed in as the same person still updates: `spec/system/leaderboard_spec.rb` and `spec/requests/sessions_spec.rb`.
+11. `bin/ci` on 30 November 2026: 108 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green.
 
 ### Slice 6. Jobs and export
 
