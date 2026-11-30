@@ -10,9 +10,9 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 5 (the leaderboard) passed on 30 November 2026. A signed-in viewer, secretary, or admin sees the ladder and the last three results. An open board updates when a match is recorded, or when a player joins, is renamed, or leaves. Next is slice 6, mail and the nightly integrity job. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a result is saved, each player is emailed how their rank moved. The address is read when the message is sent. A player whose email can no longer be read is skipped. Once a night the ladder is checked. A broken ladder is reported and left as it is. A secretary can download the ladder. The file has rank, name, surname, and games played, and does not include email or birthday. Next is slice 7, the security checklist. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
-Still to build: mail and the nightly integrity job, then the security checklist.
+Still to build: the security checklist.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
 
@@ -67,7 +67,7 @@ A new member is always `n + 1`, or 1 on an empty ladder. Removing a member close
 
 These are the choices that look easy to simplify and are not.
 
-- **Unique `(club_id, rank)`, plus a lock, plus two writes.** Every rank change runs inside `club.with_lock`. InnoDB checks the unique index immediately, so `Club#write_ranks!` first parks the touched rows at `rank + 100_000`, then writes the final ranks. A single `UPDATE` will collide. Dropping the unique index would let a bug leave duplicate ranks until the nightly job. That job does not exist yet, and it will not repair the board.
+- **Unique `(club_id, rank)`, plus a lock, plus two writes.** Every rank change runs inside `club.with_lock`. InnoDB checks the unique index immediately, so `Club#write_ranks!` first parks the touched rows at `rank + 100_000`, then writes the final ranks. A single `UPDATE` will collide. Dropping the unique index would let a bug leave duplicate ranks until the nightly job. That job reports the broken ladder and does not repair it.
 - **`Ranking::Board` does not touch the database.** It takes ids in rank order and a result, and returns the next order. `Match.record!` is the only match writer. Model specs hit the board. Persistence specs hit `record!`.
 - **The match row is the audit trail.** It stores both players, an optional winner (`nil` is a draw), and each player's rank before and after. A saved match is immutable: `readonly?` once persisted, and `attr_readonly` on the snapshot columns. `attr_readonly` alone would still allow `destroy`.
 - **`games_played` goes up for both players on every result**, including a draw and a favourite win.
@@ -75,7 +75,7 @@ These are the choices that look easy to simplify and are not.
 - **Delete is `Member#remove!`.** It sets `removed_at`, sets `rank` to `NULL`, deletes the `member_data_keys` row, clears `email_bindex`, and closes the gap in one transaction. It does not rewrite the ciphertext. MySQL allows many nulls in a unique index, which is what makes a null rank and a null blind index possible. Name and surname stay, so old matches still show the player. Hard `destroy` is refused when a match references the member (`dependent: :restrict_with_error`). Reading email or birthday after the key row is gone raises `Member::ShreddedAttribute`.
 - **The club row is touched** inside the same transaction as a rank change, and when a player is added, renamed, or removed. An email or birthday change does not touch it. The leaderboard cache uses that timestamp. A name change waits for the club lock before the player row, same as a match.
 - **An open board** updates after a match and after a player joins, is renamed, or leaves. Recent results stays open. An older refresh does not cover a newer ladder. If a refresh fails, it is tried again, the saved change still stands, and the secretary is told to reload the board. Signing out closes the open board on that device. Another signed-in device stays open.
-- **Failure.** One transaction. Any error rolls the rank writes back. Nothing retries. A lock wait surfaces as the database error. The second of two concurrent results waits on the club row, then applies the rules to the board the first one committed.
+- **Failure.** One transaction. Any error rolls the rank writes back. Nothing retries. A lock wait surfaces as the database error. The second of two concurrent results waits on the club row, then applies the rules to the board the first one committed. The result email is queued after that transaction commits. A failure to queue or send it does not roll the result back. The nightly check reads the ladder and does not change it. It does not lock the club.
 
 `record!` reloads the players before it returns, so the objects the caller still holds show the new ranks.
 
@@ -91,13 +91,13 @@ The member screens are real. A secretary lists, adds, edits, and removes members
 
 ## Personal data
 
-Email and birthday are required and stored as ciphertext, with one wrapped data key per member. The application key in credentials wraps that data key. It does not encrypt the fields itself. An email or birthday write locks the club row until that save commits, then locking-reads the member and the key. If the key is already gone, the write is refused and the blind index stays null. Delete destroys the key row and clears the blind index. It does not rewrite the ciphertext. A backup taken before the delete can still restore the data. This rollout does not add a key service. The member list and the leaderboard never read email or birthday. The edit form does. A removed member's edit, update, or delete is a 404. A duplicate blind index or a lock wait on these actions is an error on the form or the flash, and nothing retries. Details are plan decision 5.
+Email and birthday are required and stored as ciphertext, with one wrapped data key per member. The application key in credentials wraps that data key. It does not encrypt the fields itself. An email or birthday write locks the club row until that save commits, then locking-reads the member and the key. If the key is already gone, the write is refused and the blind index stays null. Delete destroys the key row and clears the blind index. It does not rewrite the ciphertext. A backup taken before the delete can still restore the data. This rollout does not add a key service. The member list and the leaderboard never read email or birthday. The edit form does. A result email reads the address only when the message is sent. The queued work names the result and the player. If the key is already gone, that player is skipped and the send is not tried again. A send that fails while the address can still be read is tried again, then kept as a failed send. It does not undo the result. A removed member's edit, update, or delete is a 404. A duplicate blind index or a lock wait on these actions is an error on the form or the flash, and nothing retries. Details are plan decision 5.
 
 ## How to verify
 
 From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
 
-Sign-in, password reset, the leaderboard, the secretary member screens, and the match form exist. User management does not. When a slice changes screens, verify that flow in the browser.
+Sign-in, password reset, the leaderboard, the secretary member screens, and the match form exist. A secretary can download the ladder. User management does not. When a slice changes screens, verify that flow in the browser.
 
 ## How we describe the work
 

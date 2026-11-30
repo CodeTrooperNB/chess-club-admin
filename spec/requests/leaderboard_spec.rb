@@ -17,6 +17,7 @@ RSpec.describe "Leaderboard", type: :request do
     expect(response.body).not_to include("one@bracknell.test")
     expect(response.body).not_to include("1990-01-01")
     expect(response.body).not_to include("Record a match")
+    expect(response.body).not_to include("Download the ladder")
   end
 
   it "shows the record link to a secretary and the same ladder to an admin" do
@@ -24,12 +25,14 @@ RSpec.describe "Leaderboard", type: :request do
     get leaderboard_path
     expect(ladder_names).to eq(%w[One Two Three Four Five Six])
     expect(response.body).to include(%(href="#{members_path}"))
+    expect(response.body).to include(%(href="#{export_leaderboard_path}"))
     expect(response.body).to include(%(href="#{new_match_path}"))
 
     sign_in_as users(:admin)
     get leaderboard_path
     expect(ladder_names).to eq(%w[One Two Three Four Five Six])
     expect(response.body).not_to include(%(href="#{members_path}"))
+    expect(response.body).not_to include(%(href="#{export_leaderboard_path}"))
     expect(response.body).not_to include(%(href="#{new_match_path}"))
   end
 

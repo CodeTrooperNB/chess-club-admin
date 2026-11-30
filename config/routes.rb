@@ -3,7 +3,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token, only: %i[ new create edit update ]
 
   root "leaderboard#show"
-  resource :leaderboard, only: :show, controller: "leaderboard"
+  resource :leaderboard, only: :show, controller: "leaderboard" do
+    get :export
+  end
   resources :members, only: %i[ index new create edit update destroy ]
   resources :matches, only: %i[ new create show ]
   resources :users, only: %i[ index create update destroy ]
