@@ -31,6 +31,35 @@ RSpec.describe "Open leaderboard", type: :system do
     end
   end
 
+  it "keeps the ladder it already shows when an older refresh arrives later" do
+    Capybara.using_session(:viewer) do
+      sign_in_through_the_form(users(:viewer))
+      expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      page.execute_script(<<~JS)
+        document.getElementById("club-ladder").setAttribute("data-board-version", "99999999999999999999")
+        document.getElementById("recent-results-body").setAttribute("data-board-version", "99999999999999999999")
+        document.addEventListener("turbo:before-stream-render", () => {
+          document.body.dataset.sawRefresh = "yes"
+        })
+      JS
+    end
+
+    Capybara.using_session(:secretary) do
+      sign_in_through_the_form(users(:secretary))
+      visit new_match_path
+      select "2. Two Player", from: "First player"
+      select "1. One Player", from: "Second player"
+      choose "First player wins"
+      click_button "Record match"
+      expect(page).to have_content("Two Player beat One Player.")
+    end
+
+    Capybara.using_session(:viewer) do
+      expect(page).to have_css("body[data-saw-refresh]", visible: :all, wait: 5)
+      expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "One")
+    end
+  end
+
   it "shows a new player, then a wide upset, on the open board" do
     extend_ladder_to(16)
 

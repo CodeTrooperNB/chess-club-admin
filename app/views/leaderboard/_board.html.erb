@@ -1,7 +1,7 @@
-<section id="club-leaderboard" aria-labelledby="ladder-heading">
-  <%= render "leaderboard/ladder", club: club %>
+<section id="club-leaderboard" aria-labelledby="ladder-heading" data-controller="board-version">
+  <%= render "leaderboard/ladder", club: club, version: club.board_version %>
   <details class="recent-results">
     <summary>Recent results</summary>
-    <%= render "leaderboard/recent_results", club: club %>
+    <%= render "leaderboard/recent_results", club: club, version: club.board_version %>
   </details>
 </section>

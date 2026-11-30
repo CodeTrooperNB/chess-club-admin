@@ -1,4 +1,4 @@
-<div id="recent-results-body">
+<div id="recent-results-body" data-board-version="<%= version %>">
   <% cache [club, :recent_results] do %>
     <% results = club.recent_results.to_a %>
     <% if results.empty? %>

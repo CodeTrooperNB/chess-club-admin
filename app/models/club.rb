@@ -20,12 +20,18 @@ class Club < ApplicationRecord
 
   # An open board shows the current ladder and the last three results.
   # The results list itself stays put, so it remains open.
+  # The version is the club row's time, so a late older refresh can be ignored.
   def refresh_open_boards!
     reload
-    replace_open_board("club-ladder", "leaderboard/ladder")
-    replace_open_board("recent-results-body", "leaderboard/recent_results")
+    version = board_version
+    replace_open_board("club-ladder", "leaderboard/ladder", version)
+    replace_open_board("recent-results-body", "leaderboard/recent_results", version)
   rescue StandardError => error
     Rails.logger.error("Leaderboard refresh failed: #{error.class}: #{error.message}")
+  end
+
+  def board_version
+    updated_at.utc.strftime("%Y%m%d%H%M%S%6N")
   end
 
   # Assigns [member, new_rank] pairs inside the caller's transaction.
@@ -52,7 +58,7 @@ class Club < ApplicationRecord
   end
 
   private
-    def replace_open_board(target, partial)
-      broadcast_replace_to(self, target: target, partial: partial, locals: { club: self })
+    def replace_open_board(target, partial, version)
+      broadcast_replace_to(self, target: target, partial: partial, locals: { club: self, version: version })
     end
 end
