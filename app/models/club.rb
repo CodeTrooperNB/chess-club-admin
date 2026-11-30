@@ -132,12 +132,40 @@ class Club < ApplicationRecord
       end
     end
 
-    # Players join, then results, then players leave, when those happen in the same moment.
-    # Results from the same moment stay in the order they were saved.
+    # A join, a result, and a player leaving can share one moment.
+    # The check accepts an order that matches the saved results. Results from the same moment stay in the order they were saved.
     def audit_saved_results!
+      failure = nil
+
+      shared_moment_orders.each do |kind_order|
+        begin
+          return if replayed_ladder_matches?(kind_order)
+        rescue BrokenLadder => error
+          failure ||= error
+          next
+        end
+
+        failure ||= BrokenLadder.new("#{name} ladder does not match the saved results")
+      end
+
+      raise failure
+    end
+
+    def shared_moment_orders
+      [
+        { join: 0, match: 1, leave: 2 },
+        { match: 0, join: 1, leave: 2 },
+        { match: 0, leave: 1, join: 2 },
+        { join: 0, leave: 1, match: 2 },
+        { leave: 0, match: 1, join: 2 },
+        { leave: 0, join: 1, match: 2 }
+      ]
+    end
+
+    def replayed_ladder_matches?(kind_order)
       board = []
 
-      ladder_events.each do |kind, _at, _id, payload|
+      ladder_events(kind_order).each do |kind, _at, _id, payload|
         case kind
         when :join
           board << payload
@@ -150,12 +178,10 @@ class Club < ApplicationRecord
         end
       end
 
-      return if members.active.order(:rank).pluck(:id) == board
-
-      raise BrokenLadder, "#{name} ladder does not match the saved results"
+      members.active.order(:rank).pluck(:id) == board
     end
 
-    def ladder_events
+    def ladder_events(kind_order)
       events = members.order(:created_at, :id).pluck(:id, :created_at).map { |id, at|
         [ :join, at, id, id ]
       }
@@ -166,7 +192,6 @@ class Club < ApplicationRecord
         events << [ :match, match.created_at, match.id, match ]
       end
 
-      kind_order = { join: 0, match: 1, leave: 2 }
       events.sort_by { |kind, at, id, _payload| [ at, kind_order.fetch(kind), id ] }
     end
 

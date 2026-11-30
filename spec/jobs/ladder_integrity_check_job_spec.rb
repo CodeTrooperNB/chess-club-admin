@@ -40,6 +40,30 @@ RSpec.describe LadderIntegrityCheckJob, type: :job do
     expect(ken.reload.rank).to be_nil
   end
 
+  it "accepts a join or a player leaving that shares a moment with a result, and does not move anyone" do
+    club = Club.create!(name: "Tied")
+    ada = add_player(club, "Ada", "ada@tied.test")
+    grace = add_player(club, "Grace", "grace@tied.test")
+    ken = add_player(club, "Ken", "ken@tied.test")
+    ken.remove!
+    match = Match.record!(club: club, first_member: ada, second_member: grace, winner: grace)
+    donald = add_player(club, "Donald", "donald@tied.test")
+    earlier = Time.zone.local(2020, 1, 1, 12, 0, 0)
+    moment = earlier + 1.hour
+    ada.update_columns(created_at: earlier)
+    grace.update_columns(created_at: earlier + 1.minute)
+    ken.update_columns(created_at: earlier + 2.minutes)
+    Member.where(id: ken.id).update_all(removed_at: moment)
+    Match.where(id: match.id).update_all(created_at: moment)
+    donald.update_columns(created_at: moment)
+    before = ranks_and_games
+
+    expect { described_class.perform_now }.not_to raise_error
+
+    expect(ranks_and_games).to eq(before)
+    expect(club.ladder.pluck(:name)).to eq(%w[Grace Ada Donald])
+  end
+
   it "fails on a gap and does not repair it" do
     members(:six).update_columns(rank: 8)
     before = ranks_and_games
