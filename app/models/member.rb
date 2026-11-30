@@ -53,6 +53,7 @@ class Member < ApplicationRecord
   before_validation :lock_personal_write, on: :update
   before_save :write_personal_data
   after_create :touch_club
+  after_update :touch_club
 
   # Normalizes the address. The save encrypts it with this member's data key and refreshes the blind index.
   def email=(value)
@@ -132,6 +133,7 @@ class Member < ApplicationRecord
       end
     end
 
+    # The cached ladder is keyed on the club row, so a new or renamed player refreshes that row.
     def touch_club
       club.touch
     end

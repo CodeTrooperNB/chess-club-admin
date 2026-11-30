@@ -36,7 +36,7 @@ module ChessClubAdmin
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
 
-    # Don't generate system test files.
-    config.generators.system_tests = nil
+    # Scaffolding writes system specs.
+    config.generators.system_tests = :rspec
   end
 end

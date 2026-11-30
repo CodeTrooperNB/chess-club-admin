@@ -69,6 +69,14 @@ a.button-primary:hover { text-decoration: none; }
 .rank-change dd { margin: 4px 0 0; color: var(--muted); }
 .heading-actions, .nav-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .nav-links { margin: 0; }
+.empty-note { margin: 12px 0 0; color: var(--muted); }
+.recent-results { margin-top: 36px; }
+.recent-results summary { font-weight: 600; cursor: pointer; padding: 12px 0; }
+.recent-results summary:hover { color: var(--accent); }
+.recent-results ol { list-style: none; margin: 0; padding: 0; }
+.recent-results li { padding-top: 8px; }
+.recent-results .result-sentence { margin: 0; }
+.recent-results .rank-change { margin-bottom: 0; }
 .table-wrap { overflow-x: auto; }
 .members-table { width: 100%; border-collapse: collapse; }
 .members-table th, .members-table td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }

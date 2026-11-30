@@ -10,9 +10,9 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 4 (recording a match) passed on 28 November 2026. A secretary picks two players and a result, and the next page shows the ranks before and after. Refreshing that page does not record the result again. Next is slice 5, the leaderboard. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 5 (the leaderboard) passed on 30 November 2026. A signed-in viewer, secretary, or admin sees the ladder and the last three results. Recording a match updates an open board without a reload. Next is slice 6, mail and the nightly integrity job. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
-Still to build: the leaderboard, mail and the nightly integrity job, then the security checklist.
+Still to build: mail and the nightly integrity job, then the security checklist.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
 
@@ -22,7 +22,7 @@ Rails 8.1, MySQL 8.0 via `mysql2` (do not move to 8.4), Hotwire (Turbo, Stimulus
 
 Authentication is `bin/rails generate authentication`, with `bcrypt`. Not Devise.
 
-System tests stay off until slice 5. Use fixtures, not factories.
+System tests are on. Use fixtures, not factories.
 
 ## How we code
 
@@ -73,7 +73,7 @@ These are the choices that look easy to simplify and are not.
 - **`games_played` goes up for both players on every result**, including a draw and a favourite win.
 - **Create ignores a supplied rank, games played, or `removed_at`.** The model appends the member. An update of `rank`, `games_played`, `club_id`, or `removed_at` fails validation. The writers use `update_columns` on purpose. On Rails 8.1, `attr_readonly` also blocks `update_columns`, which is why `Member` does not use it for those columns.
 - **Delete is `Member#remove!`.** It sets `removed_at`, sets `rank` to `NULL`, deletes the `member_data_keys` row, clears `email_bindex`, and closes the gap in one transaction. It does not rewrite the ciphertext. MySQL allows many nulls in a unique index, which is what makes a null rank and a null blind index possible. Name and surname stay, so old matches still show the player. Hard `destroy` is refused when a match references the member (`dependent: :restrict_with_error`). Reading email or birthday after the key row is gone raises `Member::ShreddedAttribute`.
-- **The club row is touched** inside the same transaction as the rank change. Slice 5 will key the leaderboard cache on `updated_at`.
+- **The club row is touched** inside the same transaction as a rank change, and when a player is added or renamed. The leaderboard cache uses that timestamp. If an open board cannot refresh, the saved result still stands and the next visit shows it. Nothing retries.
 - **Failure.** One transaction. Any error rolls the rank writes back. Nothing retries. A lock wait surfaces as the database error. The second of two concurrent results waits on the club row, then applies the rules to the board the first one committed.
 
 `record!` reloads the players before it returns, so the objects the caller still holds show the new ranks.
@@ -86,7 +86,7 @@ Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the 
 
 Session creation allows 10 attempts in 3 minutes per address, then redirects back to sign in and does not start a session. The count lives in the cache. A lock wait does not apply. Nothing retries.
 
-The member screens are real. A secretary lists, adds, edits, and removes members in their own club. A secretary records a match from the form. The result page shows each player's rank before and after. Refreshing that page does not record the result again. User management is still a stub. It returns 204 and does not write. The guards are already on those routes.
+The member screens are real. A secretary lists, adds, edits, and removes members in their own club. A secretary records a match from the form. The result page shows each player's rank before and after. Refreshing that page does not record the result again. The leaderboard shows rank, name, and surname, and the last three results. It does not show email or birthday. User management is still a stub. It returns 204 and does not write. The guards are already on those routes.
 
 ## Personal data
 
@@ -96,7 +96,7 @@ Email and birthday are required and stored as ciphertext, with one wrapped data 
 
 From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
 
-Sign-in, password reset, a placeholder leaderboard, the secretary member screens, and the match form exist. User management does not. When a slice changes screens, verify that flow in the browser.
+Sign-in, password reset, the leaderboard, the secretary member screens, and the match form exist. User management does not. When a slice changes screens, verify that flow in the browser.
 
 ## How we describe the work
 

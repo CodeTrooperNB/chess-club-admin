@@ -13,6 +13,11 @@ class Club < ApplicationRecord
     members.active.order(:rank)
   end
 
+  # The last three results, newest first. Older results stay saved and are not listed.
+  def recent_results
+    matches.includes(:first_member, :second_member).order(created_at: :desc, id: :desc).limit(3)
+  end
+
   # Assigns [member, new_rank] pairs inside the caller's transaction.
   # Changed rows move to rank + RANK_OFFSET, then to the final rank, so two rows never share a rank mid-shift.
   def write_ranks!(changes)

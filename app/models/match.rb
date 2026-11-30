@@ -12,6 +12,8 @@ class Match < ApplicationRecord
 
   validate :players_can_play
 
+  after_create_commit :refresh_open_leaderboard
+
   # Saves a result for two members of this club and applies the ladder rules under the club lock.
   # Both players' games played go up, including a draw or a favourite win.
   # Raises ActiveRecord::RecordInvalid, and writes nothing, when the players or the winner are not allowed.
@@ -63,6 +65,20 @@ class Match < ApplicationRecord
   end
 
   private
+    # An open leaderboard shows this result and the last three.
+    # If that refresh fails, the result still stands and the next visit shows it.
+    def refresh_open_leaderboard
+      club.reload
+      broadcast_replace_to(
+        club,
+        target: "club-leaderboard",
+        partial: "leaderboard/board",
+        locals: { club: club }
+      )
+    rescue StandardError => error
+      Rails.logger.error("Leaderboard refresh failed: #{error.class}: #{error.message}")
+    end
+
     def players_can_play
       return if first_member.nil? || second_member.nil? || club.nil?
 

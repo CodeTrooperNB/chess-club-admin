@@ -12,7 +12,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 2. Authentication and roles | Passed, 27 November 2026 | `bin/rspec`: 48 examples, 0 failures. `bin/ci` green (RuboCop, bundler-audit, importmap audit, Brakeman, RSpec). |
 | 3. Members | Passed, 28 November 2026 | `bin/ci`: 62 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 4. Record a match | Passed, 28 November 2026 | `bin/ci`: 88 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
-| 5. Leaderboard | Not started | |
+| 5. Leaderboard | Passed, 30 November 2026 | `bin/ci`: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 6. Jobs and export | Not started | |
 | 7. Security checklist | Not started | |
 
@@ -23,7 +23,7 @@ Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind st
 - Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
 - `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
 - Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members and records matches. User actions are stubs and do not write yet.
-- Ranking specs live under `spec/models` and use fixtures. `config.generators.system_tests` is nil until slice 5.
+- Ranking specs live under `spec/models` and use fixtures. System tests are on for the leaderboard. `capybara` and `selenium-webdriver` are in the test group.
 
 ## Outcome of this rollout
 
@@ -267,6 +267,17 @@ Turn system tests back on for this slice only. Add `capybara` and `selenium-webd
 5. Member create and delete from slice 3 still show the right order on this page. A recent result that names a deleted member still shows that name, and the page does not try to decrypt them.
 
 **Left out:** public/anonymous access, TV-specific layout, charts.
+
+What passed:
+
+1. The board lists active players from rank 1 downward, hides a removed player, and hides another club: `spec/requests/leaderboard_spec.rb`.
+2. An open board shows a new order and the new result without a reload: `spec/system/leaderboard_spec.rb`.
+3. The disclosure shows the newest three results and no more. A player who has left is still named. The page does not show an email or a birthday, and it does not link to a member or a match id: `spec/requests/leaderboard_spec.rb`.
+4. A visitor is sent to sign in and does not see the ladder or the recent results: `spec/requests/leaderboard_spec.rb`.
+5. Adding a player puts them last. Removing a player closes the gap. Renaming a player shows the new name on the next visit: `spec/requests/leaderboard_spec.rb`.
+6. A secretary signs in, adds Ada Lovelace at rank 17, and records 10th against 16th with the lower player winning. The open viewer board shows Rank10 at 11, Rank16 at 13, and Ada last. The disclosure shows "Rank16 Player beat Rank10 Player." and both moves. The viewer has no record link, and the match form is not there: `spec/system/leaderboard_spec.rb`. The same page at 390px wide and at 1280px wide still shows the ladder.
+7. If the open board cannot refresh, the result still stands and the next visit shows it: `spec/requests/leaderboard_spec.rb`.
+8. `bin/ci` on 30 November 2026: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green.
 
 ### Slice 6. Jobs and export
 

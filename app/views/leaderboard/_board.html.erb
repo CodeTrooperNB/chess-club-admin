@@ -1,0 +1,56 @@
+<section id="club-leaderboard" aria-labelledby="ladder-heading">
+  <% cache [club, :leaderboard] do %>
+    <% players = club.ladder.to_a %>
+    <% results = club.recent_results.to_a %>
+    <h2 id="ladder-heading">Club ladder</h2>
+    <% if players.empty? %>
+      <p class="empty-note">No players on the ladder yet.</p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="members-table">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Name</th>
+              <th scope="col">Surname</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% players.each do |player| %>
+              <tr>
+                <td><%= player.rank %></td>
+                <td><%= player.name %></td>
+                <td><%= player.surname %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <details class="recent-results">
+      <summary>Recent results</summary>
+      <% if results.empty? %>
+        <p class="empty-note">No results yet.</p>
+      <% else %>
+        <ol>
+          <% results.each do |match| %>
+            <li>
+              <p class="result-sentence"><%= match_result_sentence(match) %></p>
+              <dl class="rank-change">
+                <div>
+                  <dt><%= match.first_member.full_name %></dt>
+                  <dd><%= rank_movement(match.first_member_rank_before, match.first_member_rank_after) %></dd>
+                </div>
+                <div>
+                  <dt><%= match.second_member.full_name %></dt>
+                  <dd><%= rank_movement(match.second_member_rank_before, match.second_member_rank_after) %></dd>
+                </div>
+              </dl>
+            </li>
+          <% end %>
+        </ol>
+      <% end %>
+    </details>
+  <% end %>
+</section>
