@@ -46,7 +46,20 @@ module Authentication
     end
 
     def terminate_session
+      disconnect_open_board
       Current.session.destroy
       cookies.delete(:session_id)
+    end
+
+    # Signing out closes the open board for this sign-in only.
+    # Another device signed in as the same person stays connected.
+    def disconnect_open_board
+      signed_in = Current.session
+      return if signed_in.nil?
+
+      ActionCable.server.remote_connections.where(
+        current_user: signed_in.user,
+        session_id: signed_in.id
+      ).disconnect(reconnect: false)
     end
 end

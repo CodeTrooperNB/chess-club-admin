@@ -60,6 +60,53 @@ RSpec.describe "Open leaderboard", type: :system do
     end
   end
 
+  it "closes the open board on the device that signs out and leaves another device open" do
+    Capybara.using_session(:viewer_phone) do
+      sign_in_through_the_form(users(:viewer))
+      expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "One")
+    end
+
+    board = nil
+    Capybara.using_session(:viewer_laptop) do
+      sign_in_through_the_form(users(:viewer))
+      expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      board = page.open_new_window
+      page.within_window(board) do
+        visit root_path
+        expect(page).to have_css("h1", text: "Leaderboard")
+        expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      end
+
+      click_button "Sign out"
+      expect(page).to have_css("h1", text: "Sign in to your club")
+      page.within_window(board) do
+        expect(page).to have_no_css("turbo-cable-stream-source[connected]", visible: :all, wait: 5)
+      end
+    end
+
+    Capybara.using_session(:secretary) do
+      sign_in_through_the_form(users(:secretary))
+      visit new_match_path
+      select "2. Two Player", from: "First player"
+      select "1. One Player", from: "Second player"
+      choose "First player wins"
+      click_button "Record match"
+      expect(page).to have_content("Two Player beat One Player.")
+    end
+
+    Capybara.using_session(:viewer_phone) do
+      expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "Two", wait: 5)
+    end
+
+    Capybara.using_session(:viewer_laptop) do
+      page.within_window(board) do
+        expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "One")
+        expect(page).to have_no_css("turbo-cable-stream-source[connected]", visible: :all)
+      end
+    end
+  end
+
   it "shows a new player, then a wide upset, on the open board" do
     extend_ladder_to(16)
 
