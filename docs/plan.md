@@ -305,7 +305,7 @@ What passed:
 How it is built:
 
 - After a result is saved, each player is queued an email. The queued work is the result id and the player id. The address is read when the message is sent. A player with no data key is skipped, and that send succeeds and is not tried again. A send that fails while the key is still there is tried five times, then the failure is kept. The result is not rolled back. If the email cannot be queued, the secretary is sent to the result and told it is saved, so the same result is not recorded again. If the open board cannot refresh, the emails are still queued. If both fail, the secretary is told to reload the board.
-- `LadderIntegrityCheckJob` runs once a night from `config/recurring.yml` (`at 2am every day` in production). It checks every club, logs each broken ladder, then raises. Active players must be ranks 1 through n. Saved results, players joining, and players leaving must replay to that ladder. Games played must match the saved results. It does not write ranks, lock the club, or read email or birthday.
+- `LadderIntegrityCheckJob` runs once a night from `config/recurring.yml` (02:00 UK time in production). It checks every club, logs each broken ladder, then raises. Active players must be ranks 1 through n. Saved results, players joining, and players leaving must replay to that ladder. Games played must match the saved results. It does not write ranks, lock the club, or read email or birthday.
 - A secretary downloads the ladder from the leaderboard. The file is rank, name, surname, and games played, in the same order as the screen. Email and birthday are not in it. A viewer and an admin get 403. Ruby 4 needs the `csv` gem.
 
 What passed:

@@ -10,7 +10,7 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a result is saved, each player is emailed how their rank moved. The address is read when the message is sent. A player whose email can no longer be read is skipped. Once a night the ladder is checked. A broken ladder is reported and left as it is. A secretary can download the ladder. The file has rank, name, surname, and games played, and does not include email or birthday. Next is slice 7, the security checklist. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a result is saved, each player is emailed how their rank moved. The address is read when the message is sent. A player whose email can no longer be read is skipped. Once a night, at 2am UK time, the ladder is checked. A broken ladder is reported and left as it is. A secretary can download the ladder. The file has rank, name, surname, and games played, and does not include email or birthday. Next is slice 7, the security checklist. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
 
 Still to build: the security checklist.
 

@@ -81,9 +81,9 @@ RSpec.describe LadderIntegrityCheckJob, type: :job do
     schedule = YAML.load_file(Rails.root.join("config/recurring.yml"))
     task = schedule.fetch("production").fetch("ladder_integrity_check")
 
-    expect(task).to include("class" => "LadderIntegrityCheckJob", "schedule" => "at 2am every day")
+    expect(task).to include("class" => "LadderIntegrityCheckJob", "schedule" => "0 2 * * * Europe/London")
     expect(task).not_to have_key("args")
-    expect(Fugit.parse(task.fetch("schedule"))).to be_present
+    expect(Fugit.parse(task.fetch("schedule")).zone).to eq("Europe/London")
   end
 
   describe "a duplicate rank" do

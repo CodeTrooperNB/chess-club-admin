@@ -15,4 +15,4 @@ production:
     schedule: every hour at minute 12
   ladder_integrity_check:
     class: LadderIntegrityCheckJob
-    schedule: at 2am every day
+    schedule: "0 2 * * * Europe/London"
