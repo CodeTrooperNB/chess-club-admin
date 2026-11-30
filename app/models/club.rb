@@ -18,6 +18,16 @@ class Club < ApplicationRecord
     matches.includes(:first_member, :second_member).order(created_at: :desc, id: :desc).limit(3)
   end
 
+  # An open board shows the current ladder and the last three results.
+  # The results list itself stays put, so it remains open.
+  def refresh_open_boards!
+    reload
+    replace_open_board("club-ladder", "leaderboard/ladder")
+    replace_open_board("recent-results-body", "leaderboard/recent_results")
+  rescue StandardError => error
+    Rails.logger.error("Leaderboard refresh failed: #{error.class}: #{error.message}")
+  end
+
   # Assigns [member, new_rank] pairs inside the caller's transaction.
   # Changed rows move to rank + RANK_OFFSET, then to the final rank, so two rows never share a rank mid-shift.
   def write_ranks!(changes)
@@ -40,4 +50,9 @@ class Club < ApplicationRecord
       end
     end
   end
+
+  private
+    def replace_open_board(target, partial)
+      broadcast_replace_to(self, target: target, partial: partial, locals: { club: self })
+    end
 end

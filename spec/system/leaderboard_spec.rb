@@ -8,6 +8,8 @@ RSpec.describe "Open leaderboard", type: :system do
       sign_in_through_the_form(users(:viewer))
       expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "One")
       expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      open_recent_results
+      expect(page).to have_css("details.recent-results[open]")
     end
 
     Capybara.using_session(:secretary) do
@@ -22,9 +24,8 @@ RSpec.describe "Open leaderboard", type: :system do
 
     Capybara.using_session(:viewer) do
       expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "Two", wait: 5)
-      expect(page).to have_css(".result-sentence", text: "Two Player beat One Player.", visible: :all)
-      open_recent_results
       expect(page).to have_css("details.recent-results[open]")
+      expect(page).to have_css(".result-sentence", text: "Two Player beat One Player.")
       expect(page).to have_content("Moved from 2nd to 1st")
       expect(page).to have_content("Moved from 1st to 2nd")
     end
@@ -38,6 +39,8 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(page).to have_css("#club-leaderboard tbody tr", count: 16)
       expect(page).to have_no_link("Record a match")
       expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
+      open_recent_results
+      expect(page).to have_css("details.recent-results[open]")
     end
 
     Capybara.using_session(:secretary) do
@@ -71,8 +74,6 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(rank16).to have_css("td:nth-child(1)", exact_text: "13")
       expect(page).to have_css("#club-leaderboard tbody tr:last-child td:nth-child(2)", exact_text: "Ada")
       expect(page).to have_no_text("ada@bracknell.example")
-
-      open_recent_results
       expect(page).to have_css("details.recent-results[open]")
       expect(page).to have_content("Rank16 Player beat Rank10 Player.")
       expect(page).to have_content("Moved from 10th to 11th")

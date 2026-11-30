@@ -65,18 +65,8 @@ class Match < ApplicationRecord
   end
 
   private
-    # An open leaderboard shows this result and the last three.
-    # If that refresh fails, the result still stands and the next visit shows it.
     def refresh_open_leaderboard
-      club.reload
-      broadcast_replace_to(
-        club,
-        target: "club-leaderboard",
-        partial: "leaderboard/board",
-        locals: { club: club }
-      )
-    rescue StandardError => error
-      Rails.logger.error("Leaderboard refresh failed: #{error.class}: #{error.message}")
+      club.refresh_open_boards!
     end
 
     def players_can_play

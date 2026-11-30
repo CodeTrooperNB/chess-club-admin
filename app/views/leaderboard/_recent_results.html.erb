@@ -1,0 +1,26 @@
+<div id="recent-results-body">
+  <% cache [club, :recent_results] do %>
+    <% results = club.recent_results.to_a %>
+    <% if results.empty? %>
+      <p class="empty-note">No results yet.</p>
+    <% else %>
+      <ol>
+        <% results.each do |match| %>
+          <li>
+            <p class="result-sentence"><%= match_result_sentence(match) %></p>
+            <dl class="rank-change">
+              <div>
+                <dt><%= match.first_member.full_name %></dt>
+                <dd><%= rank_movement(match.first_member_rank_before, match.first_member_rank_after) %></dd>
+              </div>
+              <div>
+                <dt><%= match.second_member.full_name %></dt>
+                <dd><%= rank_movement(match.second_member_rank_before, match.second_member_rank_after) %></dd>
+              </div>
+            </dl>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+  <% end %>
+</div>
