@@ -6,6 +6,7 @@ RSpec.describe "Authorisation", type: :request do
   # Leaderboard is every signed-in role. Members and matches are secretary. Staff management is admin.
   ACCESS = {
     leaderboard: %i[ viewer secretary admin ],
+    export: %i[ secretary ],
     members: %i[ secretary ],
     matches: %i[ secretary ],
     users: %i[ admin ]
@@ -93,6 +94,7 @@ RSpec.describe "Authorisation", type: :request do
     [
       [ :get, root_path, :leaderboard ],
       [ :get, leaderboard_path, :leaderboard ],
+      [ :get, export_leaderboard_path, :export ],
       [ :get, members_path, :members ],
       [ :get, new_member_path, :members ],
       [ :get, edit_member_path(member), :members ],
@@ -111,7 +113,7 @@ RSpec.describe "Authorisation", type: :request do
   end
 
   def allowed_status(verb, kind)
-    return :ok if kind == :leaderboard
+    return :ok if kind == :leaderboard || kind == :export
     return :no_content if kind == :users
     return :redirect if kind == :members && verb == :delete
     return :ok if verb == :get

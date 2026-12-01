@@ -13,7 +13,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 3. Members | Passed, 28 November 2026 | `bin/ci`: 62 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 4. Record a match | Passed, 28 November 2026 | `bin/ci`: 88 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 5. Leaderboard | Passed, 30 November 2026 | `bin/ci`: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
-| 6. Jobs and export | Not started | |
+| 6. Jobs and export | Passed, 30 November 2026 | `bin/ci`: 126 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 7. Security checklist | Not started | |
 
 ## Already in place
@@ -299,6 +299,23 @@ What passed:
 5. Viewer and admin cannot download the CSV. Secretary can.
 
 **Left out:** an admin UI for failed jobs. Failed executions stay in Solid Queue.
+
+**Status: passed** on 30 November 2026.
+
+How it is built:
+
+- After a result is saved, each player is queued an email. The queued work is the result id and the player id. The address is read when the message is sent. A player with no data key is skipped, and that send succeeds and is not tried again. A send that fails while the key is still there is tried five times, then the failure is kept. The result is not rolled back. If the email cannot be queued, the secretary is sent to the result and told it is saved, so the same result is not recorded again. If the open board cannot refresh, the emails are still queued. If both fail, the secretary is told to reload the board.
+- `LadderIntegrityCheckJob` runs once a night from `config/recurring.yml` (02:00 UK time in production). It checks every club, logs each broken ladder, then raises. Active players must be ranks 1 through n. Saved results, players joining, and players leaving must replay to that ladder. A shared moment is accepted when one order matches the saved results. Games played must match the saved results. It does not write ranks, lock the club, or read email or birthday.
+- A secretary downloads the ladder from the leaderboard. The file is rank, name, surname, and games played, in the same order as the screen. Email and birthday are not in it. A viewer and an admin get 403. Ruby 4 needs the `csv` gem.
+
+What passed:
+
+1. A recorded match queues one email per player. The queued work has the result id and the player id and no email address. The result stays saved when the mailer raises: `spec/mailers/match_mailer_spec.rb`.
+2. A player whose data key was removed before send gets no mail. The job succeeds. The other player is told the rank before and after: `spec/mailers/match_mailer_spec.rb`.
+3. The nightly check fails on a duplicate rank, a gap, games played that do not match, and a saved result that does not replay. It passes on a healthy ladder, including after a result, a new player, a player leaving, and a join or a leaving that shares a moment with a result. Ranks are unchanged in every case: `spec/jobs/ladder_integrity_check_job_spec.rb`.
+4. The CSV matches the on-screen ladder and contains no email or birthday. A player who has left is left out: `spec/requests/ladder_export_spec.rb`.
+5. A viewer and an admin cannot download the CSV. A secretary can. A visitor is sent to sign in: `spec/requests/ladder_export_spec.rb`, `spec/requests/authorization_spec.rb`, `spec/requests/sessions_spec.rb`.
+6. `bin/ci` on 30 November 2026: 126 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green.
 
 ### Slice 7. Security checklist close-out
 

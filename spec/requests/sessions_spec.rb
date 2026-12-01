@@ -106,6 +106,7 @@ RSpec.describe "Sessions", type: :request do
     [
       [ :get, root_path ],
       [ :get, leaderboard_path ],
+      [ :get, export_leaderboard_path ],
       [ :get, members_path ],
       [ :post, members_path ],
       [ :get, new_member_path ],
@@ -129,6 +130,7 @@ RSpec.describe "Sessions", type: :request do
     [
       "GET /",
       "GET /leaderboard",
+      "GET /leaderboard/export",
       "GET /members",
       "POST /members",
       "GET /members/new",

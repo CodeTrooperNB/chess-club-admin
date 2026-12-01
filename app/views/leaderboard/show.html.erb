@@ -8,6 +8,7 @@
         <p class="nav-links">
           <% if Current.user.can_manage_members? %>
             <%= link_to "Members", members_path %>
+            <%= link_to "Download the ladder", export_leaderboard_path %>
           <% end %>
           <% if Current.user.can_record_matches? %>
             <%= link_to "Record a match", new_match_path %>

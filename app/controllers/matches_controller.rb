@@ -1,6 +1,7 @@
 # A secretary records a result between two players on this club's ladder.
 # The next page shows each player's rank before and after.
 # Refreshing that page does not record the result again.
+# If the players cannot be emailed, that page says the result is saved.
 # A viewer or an admin is turned away before anything is saved.
 class MatchesController < ApplicationController
   before_action :require_can_record_matches
@@ -40,6 +41,9 @@ class MatchesController < ApplicationController
   rescue Club::BoardRefreshFailed => error
     redirect_to match_path(error.record), status: :see_other,
       alert: "The result is saved, but the open board did not update. Reload it."
+  rescue Match::ResultMailFailed => error
+    redirect_to match_path(error.record), status: :see_other,
+      alert: "The result is saved, but the players were not emailed."
   end
 
   def show
