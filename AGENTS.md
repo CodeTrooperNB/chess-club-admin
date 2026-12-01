@@ -10,9 +10,11 @@ Members do not log in. Staff do. The schema is multi-club. The UI is one seeded 
 
 ## Where things stand
 
-Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a result is saved, each player is emailed how their rank moved. The address is read when the message is sent. A player whose email can no longer be read is skipped. Once a night, at 2am UK time, the ladder is checked. A broken ladder is reported and left as it is. A secretary can download the ladder. The file has rank, name, surname, and games played, and does not include email or birthday. Next is slice 7, the security checklist. Do not start it until you are asked. The Done checks and the evidence are in `docs/plan.md`.
+Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a result is saved, each player is emailed how their rank moved. The address is read when the message is sent. A player whose email can no longer be read is skipped. Once a night, at 2am UK time, the ladder is checked. A broken ladder is reported and left as it is. A secretary can download the ladder. The file has rank, name, surname, and games played, and does not include email or birthday.
 
-Still to build: the security checklist.
+Slice 7 (the security checklist) passed on 1 December 2026. A posted rank, club, or ciphertext does not move a player. Email and birthday stay ciphertext, and cannot be read after the key is removed. A member save with no authenticity token is rejected. Each page sends the Rails content security policy, and that policy was not opened. A visitor does not see a member or a match id. The Done checks and the evidence are in `docs/plan.md`.
+
+Still to build: nothing in this rollout. Do not start a deploy, Elo, or a public site until you are asked.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.
 

@@ -14,7 +14,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 4. Record a match | Passed, 28 November 2026 | `bin/ci`: 88 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 5. Leaderboard | Passed, 30 November 2026 | `bin/ci`: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 6. Jobs and export | Passed, 30 November 2026 | `bin/ci`: 126 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
-| 7. Security checklist | Not started | |
+| 7. Security checklist | Passed, 1 December 2026 | `bin/ci`: 131 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 
 ## Already in place
 
@@ -333,6 +333,26 @@ Walk section 9 and tick it only where the code matches.
 
 1. `bin/ci` is green, including RSpec, RuboCop, bundler-audit, importmap audit, and Brakeman with `--exit-on-warn`.
 2. The section 9 boxes can be checked because each item has a spec or a CI step, not because the box was ticked by hand.
+
+**Status: passed** on 1 December 2026.
+
+How it is built:
+
+- A posted rank, games played, club, removal, or ciphertext is ignored. A new player still joins last in the secretary's club. An edit still changes only the name. Email and birthday stay ciphertext. An active player reads them back. After the key is removed, they cannot be read. Each player has their own key, as in decision 5.
+- A member save with no authenticity token is rejected and does not add a player. The same save with the token from the form does.
+- Each page sends the Rails content security policy: scripts and styles from this site, no inline script, and no plugin content. The policy was not opened. The open board still updates after a result.
+- Brakeman, bundler-audit, and the importmap audit stay in `bin/ci`. No warning from this rollout was silenced.
+- There is no public page, and member ids were not replaced. The sign-in page, the password reset page, the health check, and the leaderboard do not link to a member or a match.
+
+What passed:
+
+1. `bin/ci` on 1 December 2026, before the checklist spec was split: 131 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec all green. After the split, `spec/requests/security_checklist_spec.rb` is 14 examples, 0 failures. The full suite was not re-run.
+2. A posted rank, games played, club, removal, ciphertext, or blind index does not stick when a player is edited, and the name change is still saved: `spec/requests/security_checklist_spec.rb`. A new player is still last because the model overwrites a posted rank. That add is not what this request spec locks.
+3. Ciphertext is what the database stores. An active player reads the email and birthday back. After the key is removed, those reads fail, and the ciphertext is still there: `spec/models/member_personal_data_spec.rb`.
+4. Brakeman and bundler-audit are steps in `config/ci.rb`, and `bin/ci` runs them.
+5. A member save with no authenticity token does not add a player. The same save with the token does: `spec/requests/security_checklist_spec.rb`.
+6. The leaderboard response sends the content security policy, including a nonce on the script tag, and the policy does not allow an inline script: `spec/requests/security_checklist_spec.rb`. The open board still shows a new order without a reload: `spec/system/leaderboard_spec.rb`.
+7. A visitor, the password reset page, the health check, and the leaderboard do not link to a member or a match: `spec/requests/security_checklist_spec.rb`.
 
 ## Suggested order
 

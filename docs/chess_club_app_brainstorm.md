@@ -135,11 +135,11 @@ New members always start at the bottom of the ladder, however strong they really
 
 ## 9. Security checklist
 
-- [ ] Strong params; `rank` never mass-assignable
-- [ ] Active Record Encryption for email and birthday
-- [ ] Brakeman and bundler-audit in CI
-- [ ] CSRF protection and Content Security Policy (mostly Rails defaults)
-- [ ] Avoid exposing sequential IDs if a public view is added
+- [x] Strong params; `rank` never mass-assignable
+- [x] Email and birthday are stored as ciphertext. An active member can be read back. After the key is removed, they cannot.
+- [x] Brakeman and bundler-audit in CI
+- [x] CSRF protection and the Rails content security policy
+- [x] No public page. A visitor and the leaderboard do not link to a member or a match id.
 
 ## 10. Background job ideas
 
