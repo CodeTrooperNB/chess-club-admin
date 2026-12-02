@@ -15,6 +15,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 5. Leaderboard | Passed, 30 November 2026 | `bin/ci`: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 6. Jobs and export | Passed, 30 November 2026 | `bin/ci`: 126 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 7. Security checklist | Passed, 1 December 2026 | `bin/ci`: 131 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
+| 8. Refactor and documentation | Not started | |
 
 ## Already in place
 
@@ -354,15 +355,67 @@ What passed:
 6. The leaderboard response sends the content security policy, including a nonce on the script tag, and the policy does not allow an inline script: `spec/requests/security_checklist_spec.rb`. The open board still shows a new order without a reload: `spec/system/leaderboard_spec.rb`.
 7. A visitor, the password reset page, the health check, and the leaderboard do not link to a member or a match: `spec/requests/security_checklist_spec.rb`.
 
+### Slice 8. Refactor and documentation
+
+**Risk: low.** Documentation, decision records, and local seed data. Re-tier to high if the work starts changing the rank writer, the auth guards, or the shred path.
+
+No new club feature. The ladder, who can sign in, and who can change a member stay as they are. This slice writes that down and makes a local database you can sign in to.
+
+**Light refactor only.** Tidy something a reader would trip over, inside the file that already owns it. An unused generated file may go. A repeated block may become one loop in that same file. Do not add a service, a form object, a repository, an event bus, or a second pure object. Do not add a second writer for rank. Do not change `Match.record!`, `Club#write_ranks!`, `Member#remove!`, the authorization checks, or the cipher. Do not change the section 5 formula.
+
+**Documentation.** Replace the stock README with one a new person can follow without opening the brainstorm:
+
+- What the app is, and what a viewer, a secretary, and an admin can do.
+- Ruby 4.0.10, MySQL 8.0 (do not move to 8.4), and the gems already in use: Hotwire, Tailwind, Solid Cache, Solid Queue, Solid Cable.
+- Credentials and `config/master.key`. Email and birthday cannot be saved without the application key.
+- Copy `.env.example` to `.env`. The database names. `bin/rails db:prepare`, then `bin/rails db:seed`.
+- `bin/dev` to run the app. `bin/jobs` when a saved result should send mail. The nightly ladder check is 02:00 UK time and does not move anyone.
+- `bin/rspec` for the specs you touched, and `bin/ci` before the slice is called done.
+- The notes already in the README about HTTPS, the real host, and the password-reset link, before anyone opens the app from another network.
+- Point at `docs/adr/` and at this plan for the rules. Do not copy the ranking formula into the README.
+
+**Decision records.** Add `docs/adr/` for the decisions already taken. Each record states the decision and the consequence of undoing it. None of them reopen brainstorm section 15 or decisions 1 to 7 above.
+
+1. Unique ranks, the club lock, and the two-pass rank write.
+2. The leaderboard requires a signed-in viewer, secretary, or admin.
+3. Removing a player keeps the name on old results and makes email and birthday unreadable.
+4. Staff belong to one club. A secretary changes members and results. An admin manages staff and does not.
+5. Each player has their own key for email and birthday. There is no external key service.
+6. A recorded match counts as a game for both players.
+7. The ladder rules run with no database. One writer saves a result and moves ranks.
+8. Plain Rails. No service layer. Solid Cache, Solid Queue, and Solid Cable, not Redis. The generated authentication, not Devise. MySQL 8.0, not 8.4.
+
+**Seed data.** `db/seeds.rb` stays idempotent. It fills a local database. It does not record results, so the order is the order people joined.
+
+- Two clubs: Bracknell, and Reading. Reading is the other club already used in fixtures. There is still no club switcher.
+- Members on both clubs, created through the member model, so each new player joins last and email and birthday are encrypted. On an empty Bracknell ladder the seeded order is the ladder. If people are already there, the seed adds only the names that are missing and does not reorder anyone.
+- A viewer, a secretary, and an admin on Bracknell, the club you sign in to: `viewer@bracknell.example`, `secretary@bracknell.example`, and `admin@bracknell.example`. Those addresses are the defaults. `VIEWER_EMAIL`, `SECRETARY_EMAIL`, and `ADMIN_EMAIL` still override them.
+- Reading has members and no staff accounts. Signing in to Bracknell does not show Reading's players.
+- The password is still not in the seed file. Set `VIEWER_PASSWORD`, `SECRETARY_PASSWORD`, and `ADMIN_PASSWORD`. If one is missing, the seed skips that account and says so. Clubs and members are still created. Running the seed again does not change a password already set, and it does not create a second copy of the same person.
+
+**Done when**
+
+1. The README is enough to install dependencies, prepare the databases, seed, sign in, and run `bin/ci`, without reading the brainstorm.
+2. On an empty database, after the three passwords are set, Bracknell has members plus a viewer, a secretary, and an admin. Reading has members and no staff. Reading's players are not on Bracknell's ladder.
+3. Running the seed again does not duplicate those people, does not reorder the ladder, and does not change a password already set. A missing password skips that account and still leaves the clubs and members in place.
+4. The eight decision records above exist. None of them change the ladder formula, the lock, or who can record a match.
+5. Any code change is a light cleanup inside an existing file. There is no new service, form, repository, or second rank writer. Sign-in, the ladder, the member screens, and match recording behave as they did before this slice.
+6. `bin/ci` is green.
+
+**Left out:** user management screens, a club switcher, deploy, Elo, a public site, a password committed in the seed file, and any change to the ranking rules.
+
+**Status: not started.**
+
 ## Suggested order
 
-Slice 1, then 2, then 3, then 4, then 5, then 6, then 7. Slices 3 and 4 both depend on slice 2. Slice 4 does not need the member form from slice 3 if fixtures create members, but the secretary workflow reads better if create-member exists first. Do not parallelise 3 and 4.
+Slice 1, then 2, then 3, then 4, then 5, then 6, then 7, then 8. Slices 3 and 4 both depend on slice 2. Slice 4 does not need the member form from slice 3 if fixtures create members, but the secretary workflow reads better if create-member exists first. Do not parallelise 3 and 4. Slice 8 waits until slice 7 has passed. Do not start it by changing the rank writer.
 
 ## Verification
 
 - Slice 1 to 4 and slice 6: focused RSpec only. Do not run a suite that does not exist yet beyond `bin/rspec` for the specs those slices add, then `bin/ci` at the end of each slice.
 - Slice 3 includes a spec that reads the raw ciphertext and the key table before and after delete.
 - Slice 5: system spec plus a browser pass of sign in, create member, record the 10 vs 16 upset, see the board and the last-three disclosure update, then confirm a viewer can read and cannot post.
+- Slice 8: read the README against a fresh setup, run the seed twice, and sign in as the viewer, the secretary, and the admin. `bin/ci` at the end. No browser pass of member or match screens unless a cleanup changed one.
 - This plan does not deploy. Kamal stays for a later decision.
 
 ## Review
