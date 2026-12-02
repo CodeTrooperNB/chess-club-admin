@@ -5,11 +5,10 @@ class LeaderboardController < ApplicationController
   before_action :require_can_manage_members, only: :export
 
   def show
-    @club = Current.user.club
+    @club = current_club
   end
 
   def export
-    club = Current.user.club
-    send_data club.ladder_csv, filename: "ladder.csv", type: "text/csv", disposition: "attachment"
+    send_data current_club.ladder_csv, filename: "ladder.csv", type: "text/csv", disposition: "attachment"
   end
 end

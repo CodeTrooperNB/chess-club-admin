@@ -16,7 +16,7 @@ class MatchesController < ApplicationController
     @result = match_params[:result]
     first_member = player(match_params[:first_member_id])
     second_member = player(match_params[:second_member_id])
-    @match = Match.new(club: Current.user.club, first_member:, second_member:)
+    @match = Match.new(club: current_club, first_member:, second_member:)
 
     messages = []
     messages << "Choose two members who are on the ladder" if first_member.nil? || second_member.nil?
@@ -25,7 +25,7 @@ class MatchesController < ApplicationController
       reject_form(*messages)
     else
       recorded = Match.record!(
-        club: Current.user.club,
+        club: current_club,
         first_member:,
         second_member:,
         winner: chosen_winner(first_member, second_member)
@@ -47,18 +47,18 @@ class MatchesController < ApplicationController
   end
 
   def show
-    @match = Current.user.club.matches.find(params[:id])
+    @match = current_club.matches.find(params[:id])
   end
 
   private
     def set_members
-      @members = Current.user.club.ladder
+      @members = current_club.ladder
     end
 
     def player(id)
       return if id.blank?
 
-      Current.user.club.members.find_by(id: id)
+      current_club.members.find_by(id: id)
     end
 
     def known_result?
