@@ -83,13 +83,21 @@ a.button-primary:hover { text-decoration: none; }
 .rank-change dd { margin: 4px 0 0; color: var(--muted); }
 .heading-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .empty-note { margin: 12px 0 0; color: var(--muted); }
-.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 40px 48px; align-items: start; }
+.board { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 40px 48px; align-items: start; }
 .board h2 { margin-bottom: 12px; }
 .recent-results ol { list-style: none; margin: 0; padding: 0; }
-.recent-results li + li { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.recent-results .result-sentence { margin: 0 0 8px; font-weight: 600; }
-.recent-results .rank-change { margin-bottom: 0; }
-.recent-results .rank-change div { padding: 8px 0; }
+.recent-results li + li { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.recent-pairing,
+.recent-outcome { margin: 0; }
+.recent-outcome { margin-top: 2px; }
+.recent-pairing { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.recent-player,
+.recent-when { white-space: nowrap; }
+.recent-score { font-weight: 600; line-height: 1.4; }
+.recent-when { margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.move-pill { display: inline-block; padding: 0 5px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.45; vertical-align: 1px; }
+.move-up { color: #235640; background: #edf5ed; }
+.move-down { color: #802d27; background: #fff1ed; }
 .table-wrap { overflow-x: auto; }
 .members-table { width: 100%; border-collapse: collapse; }
 .members-table th, .members-table td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }

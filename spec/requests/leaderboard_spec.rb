@@ -104,16 +104,46 @@ RSpec.describe "Leaderboard", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(ladder_names).to eq(%w[One Three Four Five Six])
+    expect(result_pairings).to eq([
+      "Four Player (4) vs Five Player (5)",
+      "Three Player (3) vs Four Player (4)",
+      "Two Player (2) vs Three Player (3)"
+    ])
     expect(result_sentences).to eq([
-      "Four Player and Five Player drew.",
-      "Three Player and Four Player drew.",
-      "Two Player and Three Player drew."
+      "Four Player (4) and Five Player (5) drew",
+      "Three Player (3) and Four Player (4) drew",
+      "Two Player (2) and Three Player (3) drew"
     ])
     expect(response.body).to include("Two Player")
-    expect(response.body).not_to include("One Player and Two Player drew.")
+    expect(response.body).not_to include("One Player (1)")
+    expect(response.body).not_to include("Stayed at")
+    expect(response.body).not_to include("Moved from")
     expect(response.body).not_to include("two@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
     expect(linked_paths.grep(%r{/members/\d|/matches/\d})).to be_empty
+  end
+
+  it "shows who played, who won, and how many places each player moved" do
+    sign_in_as users(:viewer)
+    club = clubs(:netstock)
+    Match.record!(club: club, first_member: members(:one), second_member: members(:six), winner: members(:one))
+    Match.record!(club: club, first_member: members(:two), second_member: members(:five), winner: nil)
+
+    get leaderboard_path
+
+    expect(result_pairings.first(2)).to eq([
+      "Two Player (2) vs Five Player (5)",
+      "One Player (1) vs Six Player (6)"
+    ])
+    expect(result_sentences.first(2)).to eq([
+      "Two Player (2) and Five Player (4 ▲1) drew",
+      "One Player (1) beats Six Player (6)"
+    ])
+    document = Nokogiri::HTML(response.body)
+    expect(document.css(".move-up").map { |pill| pill.text }).to eq([ "▲1" ])
+    expect(document.css(".move-up").first["aria-label"]).to eq("up 1 place")
+    expect(document.css(".move-down")).to be_empty
+    expect(document.css(".recent-results time").size).to eq(2)
   end
 
   it "still saves the result when the open leaderboard cannot refresh" do
@@ -263,8 +293,16 @@ RSpec.describe "Leaderboard", type: :request do
     Nokogiri::HTML(response.body).css("#club-leaderboard tbody tr td:nth-child(#{column})").map { |cell| cell.text.strip }
   end
 
+  def result_pairings
+    result_lines(".recent-pairing")
+  end
+
   def result_sentences
-    Nokogiri::HTML(response.body).css(".result-sentence").map { |node| node.text.strip }
+    result_lines(".recent-score")
+  end
+
+  def result_lines(selector)
+    Nokogiri::HTML(response.body).css(selector).map { |node| node.text.gsub(/\s+/, " ").strip }
   end
 
   def linked_paths

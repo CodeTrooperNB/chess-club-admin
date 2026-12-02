@@ -6,18 +6,13 @@
     <% else %>
       <ol>
         <% results.each do |match| %>
+          <% saved_on = recent_result_time(match) %>
           <li>
-            <p class="result-sentence"><%= match_result_sentence(match) %></p>
-            <dl class="rank-change">
-              <div>
-                <dt><%= match.first_member.full_name %></dt>
-                <dd><%= rank_movement(match.first_member_rank_before, match.first_member_rank_after) %></dd>
-              </div>
-              <div>
-                <dt><%= match.second_member.full_name %></dt>
-                <dd><%= rank_movement(match.second_member_rank_before, match.second_member_rank_after) %></dd>
-              </div>
-            </dl>
+            <p class="recent-pairing"><%= recent_player(match.first_member, match.first_member_rank_before) %> vs <%= recent_player(match.second_member, match.second_member_rank_before) %></p>
+            <p class="recent-outcome">
+              <span class="recent-score"><%= recent_score(match) %></span>
+              <time class="recent-when" datetime="<%= saved_on.iso8601 %>"><%= recent_result_day(match) %></time>
+            </p>
           </li>
         <% end %>
       </ol>

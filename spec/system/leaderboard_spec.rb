@@ -23,9 +23,8 @@ RSpec.describe "Open leaderboard", type: :system do
 
     Capybara.using_session(:viewer) do
       expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "Two", wait: 5)
-      expect(page).to have_css(".result-sentence", text: "Two Player beat One Player.")
-      expect(page).to have_content("Moved from 2nd to 1st")
-      expect(page).to have_content("Moved from 1st to 2nd")
+      expect(page).to have_css(".recent-pairing", text: "Two Player (2) vs One Player (1)", normalize_ws: true)
+      expect(page).to have_css(".recent-score", text: "Two Player (1 ▲1) beats One Player (2 ▼1)", normalize_ws: true)
     end
   end
 
@@ -156,16 +155,17 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(page).to have_css("#club-leaderboard tbody tr:last-child td:nth-child(2)", exact_text: "Ada")
       expect(page).to have_no_text("ada@netstockcc.example")
       expect(page).to have_css("h2", text: "Recent results")
-      expect(page).to have_content("Rank16 Player beat Rank10 Player.")
-      expect(page).to have_content("Moved from 10th to 11th")
-      expect(page).to have_content("Moved from 16th to 13th")
+      expect(page).to have_css(".recent-pairing", text: "Rank10 Player (10) vs Rank16 Player (16)", normalize_ws: true)
+      expect(page).to have_css(".recent-score", text: "Rank16 Player (13 ▲3) beats Rank10 Player (11 ▼1)", normalize_ws: true)
 
       page.current_window.resize_to(390, 844)
+      page.scroll_to(find("h2", text: "Recent results"))
       page.save_screenshot(Rails.root.join("tmp/leaderboard-mobile.png"))
       expect(page).to have_css("h1", text: "Club ladder")
       expect(page).to have_css("#club-leaderboard")
 
       page.current_window.resize_to(1280, 800)
+      page.scroll_to(find("h1", text: "Club ladder"))
       page.save_screenshot(Rails.root.join("tmp/leaderboard-desktop.png"))
 
       visit new_match_path
