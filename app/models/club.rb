@@ -94,16 +94,24 @@ class Club < ApplicationRecord
   end
 
   # The ladder as a file: rank, name, surname, and games played. Email and birthday stay off it.
+  # A name a spreadsheet would treat as a formula is written as ordinary text.
   def ladder_csv
     CSV.generate do |csv|
       csv << [ "Rank", "Name", "Surname", "Games played" ]
-      ladder.pluck(:rank, :name, :surname, :games_played).each do |row|
-        csv << row
+      ladder.pluck(:rank, :name, :surname, :games_played).each do |rank, name, surname, games_played|
+        csv << [ rank, as_file_text(name), as_file_text(surname), games_played ]
       end
     end
   end
 
   private
+    def as_file_text(value)
+      text = value.to_s
+      return text unless text.match?(/\A[[:space:]]*[=+\-@]/)
+
+      "'#{text}"
+    end
+
     def replace_open_board(target, partial, version)
       broadcast_replace_to(self, target: target, partial: partial, locals: { club: self, version: version })
     end
