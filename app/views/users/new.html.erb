@@ -1,0 +1,7 @@
+<% content_for :title, "Add a staff account · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="staff-form-title">
+  <p class="eyebrow"><%= current_club.name %></p>
+  <h1 id="staff-form-title">Add a staff account</h1>
+  <p class="intro">Choose a password and tell them what it is. They can change it later with Forgot password on the sign-in page.</p>
+  <%= render "form" %>
+</section>

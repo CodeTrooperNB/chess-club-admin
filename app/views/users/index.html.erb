@@ -1,0 +1,41 @@
+<% content_for :title, "Staff · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="staff-title">
+  <div class="club-heading">
+    <div>
+      <p class="eyebrow"><%= current_club.name %></p>
+      <h1 id="staff-title">Staff</h1>
+    </div>
+    <div class="heading-actions">
+      <%= link_to "Add a staff account", new_user_path, class: "button button-primary button-inline" %>
+    </div>
+  </div>
+  <p class="intro">These people can sign in. A password change uses Forgot password on the sign-in page, unless they ask you to set a new one.</p>
+
+  <div class="table-wrap">
+    <table class="members-table">
+      <thead>
+        <tr>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+          <th scope="col" class="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td><%= user.email_address %></td>
+            <td><%= user.role.capitalize %></td>
+            <td>
+              <div class="row-actions">
+                <%= link_to "Edit", edit_user_path(user), aria: { label: "Edit #{user.email_address}" } %>
+                <% unless user == Current.user %>
+                  <%= button_to "Remove", user_path(user), method: :delete, class: "button button-secondary", aria: { label: "Remove #{user.email_address}" }, data: { turbo_confirm: "Remove #{user.email_address}? They will not be able to sign in." } %>
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

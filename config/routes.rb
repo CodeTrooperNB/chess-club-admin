@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   end
   resources :members, only: %i[ index new create edit update destroy ]
   resources :matches, only: %i[ new create show ]
-  resources :users, only: %i[ index create update destroy ]
+  resources :users, only: %i[ index new create edit update destroy ]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

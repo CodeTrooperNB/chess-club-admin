@@ -1,0 +1,11 @@
+<% content_for :title, "Edit staff account · Chess Club Admin" %>
+<section class="club-home" aria-labelledby="staff-form-title">
+  <p class="eyebrow"><%= current_club.name %></p>
+  <h1 id="staff-form-title">Edit staff account</h1>
+  <% if @user == Current.user %>
+    <p class="intro">This is your account. Leave the password blank to keep it. You cannot remove yourself here.</p>
+  <% else %>
+    <p class="intro">Leave the password blank to keep it. Fill it in only when this person asks you to set a new one. They can also use Forgot password on the sign-in page.</p>
+  <% end %>
+  <%= render "form" %>
+</section>

@@ -93,7 +93,7 @@ Brainstorm section 8 is the grid. Viewer, secretary, and admin can all read the 
 
 Session creation allows 10 attempts in 3 minutes per address, then redirects back to sign in and does not start a session. The count lives in the cache. A lock wait does not apply. Nothing retries.
 
-The member screens are real. A secretary lists, adds, edits, and removes members in their own club. A secretary records a match from the form. The result page shows each player's rank before and after. Refreshing that page does not record the result again. The leaderboard shows rank, name, and surname, and the last three results. It does not show email or birthday. User management is still a stub. It returns 204 and does not write. The guards are already on those routes.
+The member screens are real. A secretary lists, adds, edits, and removes members in their own club. A secretary records a match from the form. The result page shows each player's rank before and after. Refreshing that page does not record the result again. The leaderboard shows rank, name, and surname, and the last three results. It does not show email or birthday. An admin lists, adds, edits, and removes the other staff accounts in their own club. A new account needs a password. Changing a password later uses Forgot password, or the admin sets a new one when asked. The signed-in admin can edit their own account and cannot remove it. The club keeps one admin.
 
 ## Personal data
 
@@ -103,7 +103,7 @@ Email and birthday are required and stored as ciphertext, with one wrapped data 
 
 From the repo root, run `bin/rspec` for the specs you touched, then `bin/ci` at the end of a slice. `bin/ci` runs setup, RuboCop, bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec.
 
-Sign-in, password reset, the leaderboard, the secretary member screens, and the match form exist. A secretary can download the ladder. User management does not. When a slice changes screens, verify that flow in the browser.
+Sign-in, password reset, the leaderboard, the secretary member screens, the match form, and the admin staff screens exist. A secretary can download the ladder. When a slice changes screens, verify that flow in the browser.
 
 ## How we describe the work
 

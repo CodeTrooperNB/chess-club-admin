@@ -30,7 +30,7 @@
         <span>Chess Club <strong>Admin</strong></span>
       <% end %>
       <% if authenticated? %>
-        <% if Current.user.can_manage_members? || Current.user.can_record_matches? %>
+        <% if Current.user.can_manage_members? || Current.user.can_record_matches? || Current.user.can_manage_users? %>
           <nav class="site-nav" aria-label="Club">
             <% if Current.user.can_manage_members? %>
               <%= link_to "Members", members_path, aria: { current: ("page" if controller_name == "members") } %>
@@ -38,6 +38,9 @@
             <% end %>
             <% if Current.user.can_record_matches? %>
               <%= link_to "Record a match", new_match_path, aria: { current: ("page" if controller_name == "matches") } %>
+            <% end %>
+            <% if Current.user.can_manage_users? %>
+              <%= link_to "Staff", users_path, aria: { current: ("page" if controller_name == "users") } %>
             <% end %>
           </nav>
         <% end %>

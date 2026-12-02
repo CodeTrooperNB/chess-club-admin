@@ -29,6 +29,29 @@ RSpec.describe User, type: :model do
     expect(user).not_to be_can_record_matches
   end
 
+  it "keeps one admin when a role changes or an account is removed" do
+    admin = users(:admin)
+
+    expect { admin.remove! }.to raise_error(ActiveRecord::RecordInvalid)
+    expect(admin.reload).to be_admin
+
+    expect {
+      admin.update_account!(email_address: admin.email_address, role: "secretary")
+    }.to raise_error(ActiveRecord::RecordInvalid)
+    expect(admin.reload).to be_admin
+
+    other = User.create!(club: clubs(:netstock), email_address: "second@netstockcc.example", password: "password", role: :admin)
+    other.update_account!(email_address: other.email_address, role: "viewer")
+    expect(other.reload).to be_viewer
+    expect(admin.reload).to be_admin
+
+    other.update_account!(email_address: other.email_address, role: "admin")
+    admin.remove!
+    expect(User.exists?(admin.id)).to be false
+    expect(other.reload).to be_admin
+    expect { other.remove! }.to raise_error(ActiveRecord::RecordInvalid)
+  end
+
   it "requires a club" do
     user = User.new(email_address: "new@netstockcc.example", password: "password")
 
