@@ -23,18 +23,18 @@ RSpec.describe "Matches", type: :request do
     expect(sixteenth.reload.rank).to eq(13)
     expect(tenth.games_played).to eq(1)
     expect(sixteenth.games_played).to eq(1)
-    expect(clubs(:bracknell).ladder.pluck(:name)).to eq(%w[
+    expect(clubs(:netstock).ladder.pluck(:name)).to eq(%w[
       One Two Three Four Five Six Rank7 Rank8 Rank9 Rank11 Rank10 Rank12 Rank16 Rank13 Rank14 Rank15
     ])
-    expect(clubs(:bracknell).ladder.pluck(:rank)).to eq((1..16).to_a)
+    expect(clubs(:netstock).ladder.pluck(:rank)).to eq((1..16).to_a)
 
     follow_redirect!
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Rank16 Player beat Rank10 Player.")
     expect(response.body).to include("Moved from 10th to 11th")
     expect(response.body).to include("Moved from 16th to 13th")
-    expect(response.body).not_to include("rank10@bracknell.test")
-    expect(response.body).not_to include("rank16@bracknell.test")
+    expect(response.body).not_to include("rank10@netstockcc.example")
+    expect(response.body).not_to include("rank16@netstockcc.example")
   end
 
   it "does not name a player who only shifted" do
@@ -71,8 +71,8 @@ RSpec.describe "Matches", type: :request do
     expect(response.body).to include("One Player and Two Player drew.")
     expect(response.body).to include("Stayed at 1st")
     expect(response.body).to include("Stayed at 2nd")
-    expect(response.body).not_to include("one@bracknell.test")
-    expect(response.body).not_to include("two@bracknell.test")
+    expect(response.body).not_to include("one@netstockcc.example")
+    expect(response.body).not_to include("two@netstockcc.example")
   end
 
   it "counts a favourite win, leaves the ladder where it is, and ignores a posted rank or winner" do
@@ -102,7 +102,7 @@ RSpec.describe "Matches", type: :request do
     expect(members(:one).games_played).to eq(1)
     expect(members(:six).games_played).to eq(1)
     expect(members(:three).reload.games_played).to eq(0)
-    expect(clubs(:bracknell).ladder.pluck(:rank)).to eq((1..6).to_a)
+    expect(clubs(:netstock).ladder.pluck(:rank)).to eq((1..6).to_a)
 
     follow_redirect!
     expect(response.body).to include("One Player beat Six Player.")
@@ -263,7 +263,7 @@ RSpec.describe "Matches", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Two Player")
     expect(response.body).to include("One Player and Two Player drew.")
-    expect(response.body).not_to include("two@bracknell.test")
+    expect(response.body).not_to include("two@netstockcc.example")
     expect { members(:two).reload.email }.to raise_error(Member::ShreddedAttribute)
   end
 
@@ -297,8 +297,8 @@ RSpec.describe "Matches", type: :request do
     expect(response.body).to include("Draw")
     expect(response.body).to include("1. One Player")
     expect(response.body).to include("6. Six Player")
-    expect(response.body).not_to include("one@bracknell.test")
-    expect(response.body).not_to include("six@bracknell.test")
+    expect(response.body).not_to include("one@netstockcc.example")
+    expect(response.body).not_to include("six@netstockcc.example")
     expect(response.body).not_to include("match[winner_id]")
     expect(response.body).not_to include("match[rank]")
     expect(response.body).not_to include("match[games_played]")
@@ -325,7 +325,7 @@ RSpec.describe "Matches", type: :request do
   %i[ viewer admin ].each do |role|
     it "refuses a #{role} who tries to record a match and hides the form" do
       match = Match.record!(
-        club: clubs(:bracknell),
+        club: clubs(:netstock),
         first_member: members(:one),
         second_member: members(:two),
         winner: nil
@@ -360,23 +360,23 @@ RSpec.describe "Matches", type: :request do
   end
 
   def extend_ladder_to(count)
-    club = clubs(:bracknell)
+    club = clubs(:netstock)
     while club.members.active.maximum(:rank).to_i < count
       rank = club.members.active.maximum(:rank).to_i + 1
       club.members.create!(
         name: "Rank#{rank}",
         surname: "Player",
-        email: "rank#{rank}@bracknell.test",
+        email: "rank#{rank}@netstockcc.example",
         birthday: Date.new(1990, 1, rank)
       )
     end
   end
 
   def player_at(rank)
-    clubs(:bracknell).members.active.find_by!(rank: rank)
+    clubs(:netstock).members.active.find_by!(rank: rank)
   end
 
   def ladder_snapshot
-    clubs(:bracknell).members.order(:id).pluck(:id, :rank, :games_played, :removed_at)
+    clubs(:netstock).members.order(:id).pluck(:id, :rank, :games_played, :removed_at)
   end
 end

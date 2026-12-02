@@ -1,10 +1,10 @@
 <% require Rails.root.join("spec/support/member_personal_data").to_s %>
-<% one = MemberPersonalData.for("one@bracknell.test") %>
-<% two = MemberPersonalData.for("two@bracknell.test") %>
-<% three = MemberPersonalData.for("three@bracknell.test") %>
-<% four = MemberPersonalData.for("four@bracknell.test") %>
-<% five = MemberPersonalData.for("five@bracknell.test") %>
-<% six = MemberPersonalData.for("six@bracknell.test") %>
+<% one = MemberPersonalData.for("one@netstockcc.example") %>
+<% two = MemberPersonalData.for("two@netstockcc.example") %>
+<% three = MemberPersonalData.for("three@netstockcc.example") %>
+<% four = MemberPersonalData.for("four@netstockcc.example") %>
+<% five = MemberPersonalData.for("five@netstockcc.example") %>
+<% six = MemberPersonalData.for("six@netstockcc.example") %>
 <% guest = MemberPersonalData.for("guest@reading.test") %>
 one:
   member: one

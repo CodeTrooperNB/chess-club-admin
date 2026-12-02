@@ -74,7 +74,7 @@ RSpec.describe LadderIntegrityCheckJob, type: :job do
 
     expect(ranks_and_games).to eq(before)
     expect(members(:six).reload.rank).to eq(8)
-    expect(logged.join).to include("Ladder check failed for Bracknell")
+    expect(logged.join).to include("Ladder check failed for Netstock Chess Club")
     expect(logged.join).not_to include("@")
   end
 

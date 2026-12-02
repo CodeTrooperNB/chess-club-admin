@@ -15,7 +15,7 @@ Record a slice here when its Done checks pass. The next slice waits until the pr
 | 5. Leaderboard | Passed, 30 November 2026 | `bin/ci`: 101 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 6. Jobs and export | Passed, 30 November 2026 | `bin/ci`: 126 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 | 7. Security checklist | Passed, 1 December 2026 | `bin/ci`: 131 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
-| 8. Refactor and documentation | Not started | |
+| 8. Refactor and documentation | Passed, 2 December 2026 | `bin/ci`: 144 examples, 0 failures. RuboCop, bundler-audit, importmap audit, Brakeman, and RSpec all green. |
 
 ## Already in place
 
@@ -116,7 +116,7 @@ How it is built:
 - `Match.record!` is the only match writer. It locks the club, validates, shifts ranks through `Club#write_ranks!`, increments both `games_played`, saves the snapshot, touches the club, and reloads the players.
 - Create appends at `n + 1` inside the club lock and ignores a supplied rank, games played, or `removed_at`. `Member#remove!` nulls rank and closes the gap. `update!` cannot change `rank`, `games_played`, `club_id`, or `removed_at`. The writers use `update_columns`.
 - A saved match is immutable (`readonly?` and `attr_readonly`). Destroy of a member who has played raises `ActiveRecord::RecordNotDestroyed`.
-- Fixtures: a Bracknell ladder of six, plus one Reading member so the same rank can exist in two clubs.
+- Fixtures: a Netstock Chess Club ladder of six, plus one Reading member so the same rank can exist in two clubs.
 - `spec/models/match_concurrency_spec.rb` turns transactional fixtures off, starts six threads together, and checks a contiguous board plus replay. It does not assert which match lands first.
 - `bin/rspec` runs from `bin/ci` after Brakeman.
 
@@ -155,7 +155,7 @@ How it is built:
 - `User` belongs to a club. `role` is an enum: `viewer`, `secretary`, `admin`, default `viewer`. Email is normalised and unique across clubs. There is no cross-club staff account.
 - `can_record_matches?` and `can_manage_members?` are secretary only. `can_manage_users?` is admin only. `Authorization` returns 403 and does not run the action. A visitor is redirected to sign in. Open pages are the session form, the password reset pages, and `/up`.
 - Session routes are `new`, `create`, and `destroy`. Password routes are `new`, `create`, `edit`, and `update`. Root and `GET /leaderboard` render a placeholder that shows the role and a sign-out button. Member create, update, and delete, match create, and user index, create, update, and delete are real routes whose actions return 204 and write nothing.
-- Seeds create the Bracknell club. The admin is created only when `ADMIN_PASSWORD` is set (`ADMIN_EMAIL` defaults to `admin@example.com`). The password is not in the seed file. Without the variable, seed prints the console command and skips the account.
+- Seeds create Netstock Chess Club. The admin is created only when `ADMIN_PASSWORD` is set (`ADMIN_EMAIL` defaults to `admin@netstockcc.example`). The password is not in the seed file. Without the variable, seed prints the console command and skips the account.
 - The concurrency spec deletes sessions and users before clubs. The new foreign key would otherwise reject `Club.delete_all`.
 
 What passed:
@@ -387,16 +387,16 @@ No new club feature. The ladder, who can sign in, and who can change a member st
 
 **Seed data.** `db/seeds.rb` stays idempotent. It fills a local database. It does not record results, so the order is the order people joined.
 
-- Two clubs: Bracknell, and Reading. Reading is the other club already used in fixtures. There is still no club switcher.
-- Members on both clubs, created through the member model, so each new player joins last and email and birthday are encrypted. On an empty Bracknell ladder the seeded order is the ladder. If people are already there, the seed adds only the names that are missing and does not reorder anyone.
-- A viewer, a secretary, and an admin on Bracknell, the club you sign in to: `viewer@bracknell.example`, `secretary@bracknell.example`, and `admin@bracknell.example`. Those addresses are the defaults. `VIEWER_EMAIL`, `SECRETARY_EMAIL`, and `ADMIN_EMAIL` still override them.
-- Reading has members and no staff accounts. Signing in to Bracknell does not show Reading's players.
+- Two clubs: Netstock Chess Club, and Reading. Reading is the other club already used in fixtures. There is still no club switcher.
+- Members on both clubs, created through the member model, so each new player joins last and email and birthday are encrypted. On an empty Netstock Chess Club ladder the seeded order is the ladder. If people are already there, the seed adds only the names that are missing and does not reorder anyone.
+- A viewer, a secretary, and an admin on Netstock Chess Club, the club you sign in to: `viewer@netstockcc.example`, `secretary@netstockcc.example`, and `admin@netstockcc.example`. Those addresses are the defaults. `VIEWER_EMAIL`, `SECRETARY_EMAIL`, and `ADMIN_EMAIL` still override them.
+- Reading has members and no staff accounts. Signing in to Netstock Chess Club does not show Reading's players.
 - The password is still not in the seed file. Set `VIEWER_PASSWORD`, `SECRETARY_PASSWORD`, and `ADMIN_PASSWORD`. If one is missing, the seed skips that account and says so. Clubs and members are still created. Running the seed again does not change a password already set, and it does not create a second copy of the same person.
 
 **Done when**
 
 1. The README is enough to install dependencies, prepare the databases, seed, sign in, and run `bin/ci`, without reading the brainstorm.
-2. On an empty database, after the three passwords are set, Bracknell has members plus a viewer, a secretary, and an admin. Reading has members and no staff. Reading's players are not on Bracknell's ladder.
+2. On an empty database, after the three passwords are set, Netstock Chess Club has members plus a viewer, a secretary, and an admin. Reading has members and no staff. Reading's players are not on the Netstock Chess Club ladder.
 3. Running the seed again does not duplicate those people, does not reorder the ladder, and does not change a password already set. A missing password skips that account and still leaves the clubs and members in place.
 4. The eight decision records above exist. None of them change the ladder formula, the lock, or who can record a match.
 5. Any code change is a light cleanup inside an existing file. There is no new service, form, repository, or second rank writer. Sign-in, the ladder, the member screens, and match recording behave as they did before this slice.
@@ -404,7 +404,24 @@ No new club feature. The ladder, who can sign in, and who can change a member st
 
 **Left out:** user management screens, a club switcher, deploy, Elo, a public site, a password committed in the seed file, and any change to the ranking rules.
 
-**Status: not started.**
+**Status: passed** on 2 December 2026.
+
+How it is built:
+
+- The README tells a new person how to install, prepare the databases, seed, sign in, and run the checks. It points at `docs/adr/` and this plan. It does not copy the ladder formula.
+- Eight decision records are in `docs/adr/`. They state decisions already in force. They do not change who can record a result, the lock, or the ladder formula.
+- The local seed creates Netstock Chess Club and Reading. Players are added through the member record, so a new player joins last and email and birthday are encrypted. No results are recorded. A player already listed, including someone who has left, is left as they are. Running the seed again does not change a password already set.
+- Staff addresses default to `viewer@netstockcc.example`, `secretary@netstockcc.example`, and `admin@netstockcc.example`. The password comes from the environment. A missing password skips that account. Reading has players and no staff.
+- The unused generated hello controller was removed. Nothing on the ladder used it. The rank writer, the permission checks, and the key for email and birthday were not changed.
+
+What passed:
+
+1. The README was followed on this machine: prepare the database, seed, sign in, and `bin/ci`. A brand-new checkout was not repeated, so `bundle install` and copying the key file were not done again.
+2. On an empty database, after the three passwords were set, Netstock Chess Club had six players in join order, from Ada Fern through Farid Costa, plus a viewer, a secretary, and an admin. Reading had Gina Walsh and Hugo Perez, and no staff. Reading's players were not on the Netstock ladder. No results were recorded.
+3. Seeding again left the same ranks and the same passwords. A missing viewer password printed the skip notice, did not create that account, and left the clubs and players in place.
+4. The eight records are `docs/adr/0001` through `docs/adr/0008`. None of them include the movement table.
+5. Sign-in as the viewer, the secretary, and the admin showed the Netstock ladder in join order. The viewer and the admin had no Members link and no Record a match link. The secretary had both. A visitor was sent to sign in. Member and match screens were not opened.
+6. `bin/ci` on 2 December 2026: 144 examples, 0 failures. RuboCop (75 files), bundler-audit, importmap audit, Brakeman with `--exit-on-warn`, and RSpec all green.
 
 ## Suggested order
 

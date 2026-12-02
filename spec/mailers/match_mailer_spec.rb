@@ -13,7 +13,7 @@ RSpec.describe "Result mail", type: :mailer do
 
   def record_upset
     Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:six),
       second_member: members(:one),
       winner: members(:six)
@@ -45,8 +45,8 @@ RSpec.describe "Result mail", type: :mailer do
       [ match.id, members(:six).id ]
     )
     expect(queued_payload.to_json).not_to include("@")
-    expect(queued_payload.to_json).not_to include("one@bracknell.test")
-    expect(queued_payload.to_json).not_to include("six@bracknell.test")
+    expect(queued_payload.to_json).not_to include("one@netstockcc.example")
+    expect(queued_payload.to_json).not_to include("six@netstockcc.example")
   end
 
   it "keeps the saved result when the email cannot be queued" do
@@ -91,7 +91,7 @@ RSpec.describe "Result mail", type: :mailer do
 
     expect(ActionMailer::Base.deliveries.map { |mail| mail.to }).to eq([ [ members(:one).email ] ])
     sent = ActionMailer::Base.deliveries.sole
-    expect(sent.subject).to eq("Your rank at Bracknell")
+    expect(sent.subject).to eq("Your rank at Netstock Chess Club")
     expect(sent.text_part.body.decoded).to include("1st")
     expect(sent.text_part.body.decoded).to include("2nd")
     expect(sent.text_part.body.decoded).not_to include("@")

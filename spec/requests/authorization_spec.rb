@@ -76,7 +76,7 @@ RSpec.describe "Authorisation", type: :request do
     staff = users(:viewer)
     before = staff.attributes.dup
 
-    expect { post users_path, params: { email_address: "extra@bracknell.example", role: "admin" } }.not_to change(User, :count)
+    expect { post users_path, params: { email_address: "extra@netstockcc.example", role: "admin" } }.not_to change(User, :count)
     expect(response).to have_http_status(:forbidden)
 
     patch user_path(staff), params: { role: "admin" }

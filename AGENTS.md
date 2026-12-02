@@ -14,6 +14,10 @@ Slice 6 (mail and the nightly ladder check) passed on 30 November 2026. After a 
 
 Slice 7 (the security checklist) passed on 1 December 2026. A posted rank, club, or ciphertext does not move a player. Email and birthday stay ciphertext, and cannot be read after the key is removed. A member save with no authenticity token is rejected. Each page sends the Rails content security policy, and that policy was not opened. A visitor does not see a member or a match id. The Done checks and the evidence are in `docs/plan.md`.
 
+Slice 8 (refactor and documentation) passed on 2 December 2026. A new person can set the app up from the README. The decisions already taken are in `docs/adr/`. The local seed creates Netstock Chess Club, the club you sign in to, and Reading, which has players and no staff. Staff addresses default to `viewer@netstockcc.example`, `secretary@netstockcc.example`, and `admin@netstockcc.example`. Passwords are not in the seed file. The ladder rules and who can change a member were not changed.
+
+Bracknell Chess Club is the published ladder the rules were compared with. It is not a club in this app. The sample club is Netstock Chess Club, and staff email uses `@netstockcc.example`.
+
 Still to build: nothing in this rollout. Do not start a deploy, Elo, or a public site until you are asked.
 
 Out of this rollout: Kamal deploy, Elo, seasons, a club switcher, an anonymous public site, Pundit, Redis, Devise, FactoryBot, hand repair of a broken board, and an external key service.

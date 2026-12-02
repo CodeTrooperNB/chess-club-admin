@@ -125,7 +125,7 @@ RSpec.describe "Open leaderboard", type: :system do
       click_link "Add a member"
       fill_in "Name", with: "Ada"
       fill_in "Surname", with: "Lovelace"
-      fill_in "Email", with: "ada@bracknell.example"
+      fill_in "Email", with: "ada@netstockcc.example"
       # This Chrome build does not accept typed text in a date field.
       birthday = find_field("Birthday")
       page.execute_script("arguments[0].value = arguments[1]", birthday, "1990-12-03")
@@ -157,7 +157,7 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(rank10).to have_css("td:nth-child(1)", exact_text: "11")
       expect(rank16).to have_css("td:nth-child(1)", exact_text: "13")
       expect(page).to have_css("#club-leaderboard tbody tr:last-child td:nth-child(2)", exact_text: "Ada")
-      expect(page).to have_no_text("ada@bracknell.example")
+      expect(page).to have_no_text("ada@netstockcc.example")
       expect(page).to have_css("details.recent-results[open]")
       expect(page).to have_content("Rank16 Player beat Rank10 Player.")
       expect(page).to have_content("Moved from 10th to 11th")
@@ -192,13 +192,13 @@ RSpec.describe "Open leaderboard", type: :system do
   end
 
   def extend_ladder_to(count)
-    club = clubs(:bracknell)
+    club = clubs(:netstock)
     while club.members.active.maximum(:rank).to_i < count
       rank = club.members.active.maximum(:rank).to_i + 1
       club.members.create!(
         name: "Rank#{rank}",
         surname: "Player",
-        email: "rank#{rank}@bracknell.test",
+        email: "rank#{rank}@netstockcc.example",
         birthday: Date.new(1990, 1, rank)
       )
     end

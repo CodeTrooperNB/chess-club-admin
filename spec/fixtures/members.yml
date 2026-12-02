@@ -1,13 +1,13 @@
 <% require Rails.root.join("spec/support/member_personal_data").to_s %>
-<% one = MemberPersonalData.for("one@bracknell.test") %>
-<% two = MemberPersonalData.for("two@bracknell.test") %>
-<% three = MemberPersonalData.for("three@bracknell.test") %>
-<% four = MemberPersonalData.for("four@bracknell.test") %>
-<% five = MemberPersonalData.for("five@bracknell.test") %>
-<% six = MemberPersonalData.for("six@bracknell.test") %>
+<% one = MemberPersonalData.for("one@netstockcc.example") %>
+<% two = MemberPersonalData.for("two@netstockcc.example") %>
+<% three = MemberPersonalData.for("three@netstockcc.example") %>
+<% four = MemberPersonalData.for("four@netstockcc.example") %>
+<% five = MemberPersonalData.for("five@netstockcc.example") %>
+<% six = MemberPersonalData.for("six@netstockcc.example") %>
 <% guest = MemberPersonalData.for("guest@reading.test") %>
 one:
-  club: bracknell
+  club: netstock
   name: One
   surname: Player
   rank: 1
@@ -20,7 +20,7 @@ one:
     <%= Base64.strict_encode64(one.email_bindex) %>
 
 two:
-  club: bracknell
+  club: netstock
   name: Two
   surname: Player
   rank: 2
@@ -33,7 +33,7 @@ two:
     <%= Base64.strict_encode64(two.email_bindex) %>
 
 three:
-  club: bracknell
+  club: netstock
   name: Three
   surname: Player
   rank: 3
@@ -46,7 +46,7 @@ three:
     <%= Base64.strict_encode64(three.email_bindex) %>
 
 four:
-  club: bracknell
+  club: netstock
   name: Four
   surname: Player
   rank: 4
@@ -59,7 +59,7 @@ four:
     <%= Base64.strict_encode64(four.email_bindex) %>
 
 five:
-  club: bracknell
+  club: netstock
   name: Five
   surname: Player
   rank: 5
@@ -72,7 +72,7 @@ five:
     <%= Base64.strict_encode64(five.email_bindex) %>
 
 six:
-  club: bracknell
+  club: netstock
   name: Six
   surname: Player
   rank: 6

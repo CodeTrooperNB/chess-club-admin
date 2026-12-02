@@ -8,21 +8,21 @@ RSpec.describe Member, type: :model do
   end
 
   it "does not change ranks when no match is recorded and no member is added or removed" do
-    before = clubs(:bracknell).members.order(:id).pluck(:id, :rank)
+    before = clubs(:netstock).members.order(:id).pluck(:id, :rank)
 
-    clubs(:bracknell).members.load
+    clubs(:netstock).members.load
 
-    expect(clubs(:bracknell).members.order(:id).pluck(:id, :rank)).to eq(before)
+    expect(clubs(:netstock).members.order(:id).pluck(:id, :rank)).to eq(before)
   end
 
   it "appends a new member at n + 1" do
-    member = clubs(:bracknell).members.create!(
-      name: "New", surname: "Player", email: "new@bracknell.test", birthday: "1990-01-01"
+    member = clubs(:netstock).members.create!(
+      name: "New", surname: "Player", email: "new@netstockcc.example", birthday: "1990-01-01"
     )
 
     expect(member.rank).to eq(7)
     expect(member.games_played).to eq(0)
-    expect(clubs(:bracknell).ladder.pluck(:name, :rank)).to eq([
+    expect(clubs(:netstock).ladder.pluck(:name, :rank)).to eq([
       [ "One", 1 ], [ "Two", 2 ], [ "Three", 3 ], [ "Four", 4 ],
       [ "Five", 5 ], [ "Six", 6 ], [ "New", 7 ]
     ])
@@ -39,9 +39,9 @@ RSpec.describe Member, type: :model do
   end
 
   it "ignores a rank and games played supplied on create" do
-    member = clubs(:bracknell).members.create!(
+    member = clubs(:netstock).members.create!(
       name: "New", surname: "Player", rank: 1, games_played: 4, removed_at: Time.current,
-      email: "supplied@bracknell.test", birthday: "1990-01-01"
+      email: "supplied@netstockcc.example", birthday: "1990-01-01"
     )
 
     expect(member.reload.rank).to eq(7)
@@ -61,7 +61,7 @@ RSpec.describe Member, type: :model do
     expect { member.update!(club: clubs(:reading)) }.to raise_error(ActiveRecord::RecordInvalid)
     expect { member.update!(removed_at: Time.current) }.to raise_error(ActiveRecord::RecordInvalid)
     expect(member.reload.games_played).to eq(0)
-    expect(member.club).to eq(clubs(:bracknell))
+    expect(member.club).to eq(clubs(:netstock))
     expect(member.removed_at).to be_nil
   end
 
@@ -70,7 +70,7 @@ RSpec.describe Member, type: :model do
 
     expect(members(:three).reload.rank).to be_nil
     expect(members(:three).removed_at).to be_present
-    expect(clubs(:bracknell).ladder.pluck(:name, :rank)).to eq([
+    expect(clubs(:netstock).ladder.pluck(:name, :rank)).to eq([
       [ "One", 1 ], [ "Two", 2 ], [ "Four", 3 ], [ "Five", 4 ], [ "Six", 5 ]
     ])
   end
@@ -81,12 +81,12 @@ RSpec.describe Member, type: :model do
 
     expect(members(:five).reload.rank).to be_nil
     expect(members(:six).rank).to be_nil
-    expect(clubs(:bracknell).ladder.pluck(:rank)).to eq((1..4).to_a)
+    expect(clubs(:netstock).ladder.pluck(:rank)).to eq((1..4).to_a)
   end
 
   it "still resolves a removed member's name from an old match" do
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:two),
       winner: nil
@@ -101,7 +101,7 @@ RSpec.describe Member, type: :model do
 
   it "refuses to destroy a member who has played" do
     Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:two),
       winner: members(:two)
@@ -118,7 +118,7 @@ RSpec.describe Member, type: :model do
     now = Time.current
     expect {
       Member.insert_all!([ {
-        club_id: clubs(:bracknell).id,
+        club_id: clubs(:netstock).id,
         name: "Extra",
         surname: "Player",
         rank: 1,

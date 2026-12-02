@@ -14,7 +14,7 @@ RSpec.describe "Leaderboard", type: :request do
     expect(response.body).to include("turbo-cable-stream-source")
     expect(response.body).to include("No results yet.")
     expect(response.body).not_to include("Guest")
-    expect(response.body).not_to include("one@bracknell.test")
+    expect(response.body).not_to include("one@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
     expect(response.body).not_to include("Record a match")
     expect(response.body).not_to include("Download the ladder")
@@ -41,32 +41,32 @@ RSpec.describe "Leaderboard", type: :request do
 
     expect {
       post members_path, params: {
-        member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+        member: { name: "Ada", surname: "Lovelace", email: "ada@netstockcc.example", birthday: "1990-12-03" }
       }
-    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+    }.to have_broadcasted_to(clubs(:netstock).to_gid_param).twice
 
     expect {
       patch member_path(members(:one)), params: {
-        member: { name: "One", surname: "Player", email: "one-new@bracknell.test", birthday: "1990-01-01" }
+        member: { name: "One", surname: "Player", email: "one-new@netstockcc.example", birthday: "1990-01-01" }
       }
-    }.not_to have_broadcasted_to(clubs(:bracknell).to_gid_param)
+    }.not_to have_broadcasted_to(clubs(:netstock).to_gid_param)
 
     expect {
       patch member_path(members(:two)), params: {
-        member: { name: "Renamed", surname: "Player", email: "two@bracknell.test", birthday: "1990-01-01" }
+        member: { name: "Renamed", surname: "Player", email: "two@netstockcc.example", birthday: "1990-01-01" }
       }
-    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+    }.to have_broadcasted_to(clubs(:netstock).to_gid_param).twice
 
     expect {
       delete member_path(members(:four))
-    }.to have_broadcasted_to(clubs(:bracknell).to_gid_param).twice
+    }.to have_broadcasted_to(clubs(:netstock).to_gid_param).twice
   end
 
   it "shows a new player at the bottom and closes the gap when a player leaves" do
     sign_in_as users(:secretary)
 
     post members_path, params: {
-      member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+      member: { name: "Ada", surname: "Lovelace", email: "ada@netstockcc.example", birthday: "1990-12-03" }
     }
     get leaderboard_path
     expect(ladder_names).to eq(%w[One Two Three Four Five Six Ada])
@@ -79,7 +79,7 @@ RSpec.describe "Leaderboard", type: :request do
     expect(ladder_names).to eq(%w[One Two Four Five Six Ada])
     expect(ladder_ranks).to eq((1..6).to_a)
     expect(board_text).not_to include("Three")
-    expect(response.body).not_to include("three@bracknell.test")
+    expect(response.body).not_to include("three@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
   end
 
@@ -102,7 +102,7 @@ RSpec.describe "Leaderboard", type: :request do
     ])
     expect(response.body).to include("Two Player")
     expect(response.body).not_to include("One Player and Two Player drew.")
-    expect(response.body).not_to include("two@bracknell.test")
+    expect(response.body).not_to include("two@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
     expect(linked_paths.grep(%r{/members/\d|/matches/\d})).to be_empty
   end
@@ -161,7 +161,7 @@ RSpec.describe "Leaderboard", type: :request do
 
     expect {
       post members_path, params: {
-        member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+        member: { name: "Ada", surname: "Lovelace", email: "ada@netstockcc.example", birthday: "1990-12-03" }
       }
     }.to change(Member, :count).by(1)
 
@@ -181,12 +181,12 @@ RSpec.describe "Leaderboard", type: :request do
     expect(ladder_names).to eq(%w[One Two Three Four Five Six])
 
     patch member_path(members(:one)), params: {
-      member: { name: "Renamed", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01" }
+      member: { name: "Renamed", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01" }
     }
 
     get leaderboard_path
     expect(ladder_names).to eq(%w[Renamed Two Three Four Five Six])
-    expect(response.body).not_to include("one@bracknell.test")
+    expect(response.body).not_to include("one@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
   ensure
     ActionController::Base.perform_caching = caching
@@ -210,7 +210,7 @@ RSpec.describe "Leaderboard", type: :request do
     get leaderboard_path
     expect(ladder_names).to eq(%w[One Two Three Four Five Six])
 
-    clubs(:bracknell).touch
+    clubs(:netstock).touch
     get leaderboard_path
     expect(ladder_names).to eq(%w[Renamed Two Three Four Five Six])
   ensure
@@ -220,7 +220,7 @@ RSpec.describe "Leaderboard", type: :request do
 
   it "does not show the ladder or the recent results to a visitor" do
     Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:two),
       winner: nil
@@ -263,7 +263,7 @@ RSpec.describe "Leaderboard", type: :request do
   end
 
   def record_draw(first, second)
-    Match.record!(club: clubs(:bracknell), first_member: first, second_member: second, winner: nil)
+    Match.record!(club: clubs(:netstock), first_member: first, second_member: second, winner: nil)
   end
 
   def post_match(first:, second:, result:)

@@ -1,52 +1,61 @@
-# One club. The admin password is read from ADMIN_PASSWORD and is not stored here.
-# Create that account from the console instead, when the variable is unset:
-#   User.create!(club: Club.first!, email_address: "admin@bracknell.example", password: "...", role: :admin)
-club = Club.find_or_create_by!(name: "Bracknell")
+# Local clubs for signing in on this machine.
+# A player already listed, including someone who has left, stays as they are.
+# No results are recorded, so a new ladder is the order people joined.
+# A password is never written here. A missing password skips that account.
 
-admin_email = ENV.fetch("ADMIN_EMAIL", "admin@example.com").strip.downcase
-admin = User.find_by(email_address: admin_email)
+netstock_players = [
+  { name: "Ada", surname: "Fern", email: "ada.fern@netstockcc.example", birthday: "1978-04-12" },
+  { name: "Ben", surname: "Croft", email: "ben.croft@netstockcc.example", birthday: "1982-11-03" },
+  { name: "Cara", surname: "Singh", email: "cara.singh@netstockcc.example", birthday: "1990-01-19" },
+  { name: "Dan", surname: "Okonkwo", email: "dan.okonkwo@netstockcc.example", birthday: "1986-07-30" },
+  { name: "Eve", surname: "Lang", email: "eve.lang@netstockcc.example", birthday: "1975-09-08" },
+  { name: "Farid", surname: "Costa", email: "farid.costa@netstockcc.example", birthday: "1994-02-21" }
+]
 
-if admin
-  admin.update!(club: club, role: :admin)
-elsif ENV["ADMIN_PASSWORD"].present?
-  User.create!(
-    club: club,
-    email_address: admin_email,
-    password: ENV["ADMIN_PASSWORD"],
-    role: :admin
-  )
-else
-  warn "No admin user for #{admin_email}. Set ADMIN_PASSWORD and run db:seed, or create the user in the console."
+reading_players = [
+  { name: "Gina", surname: "Walsh", email: "gina.walsh@reading.example", birthday: "1988-05-16" },
+  { name: "Hugo", surname: "Perez", email: "hugo.perez@reading.example", birthday: "1991-12-02" }
+]
+
+staff_accounts = [
+  { label: "viewer", email_key: "VIEWER_EMAIL", email: "viewer@netstockcc.example", password_key: "VIEWER_PASSWORD", role: :viewer },
+  { label: "secretary", email_key: "SECRETARY_EMAIL", email: "secretary@netstockcc.example", password_key: "SECRETARY_PASSWORD", role: :secretary },
+  { label: "admin", email_key: "ADMIN_EMAIL", email: "admin@netstockcc.example", password_key: "ADMIN_PASSWORD", role: :admin }
+]
+
+[
+  [ "Netstock Chess Club", netstock_players ],
+  [ "Reading", reading_players ]
+].each do |club_name, players|
+  club = Club.find_or_create_by!(name: club_name)
+
+  players.each do |player|
+    next if club.members.exists?(name: player[:name], surname: player[:surname])
+
+    club.members.create!(
+      name: player[:name],
+      surname: player[:surname],
+      email: player[:email],
+      birthday: player[:birthday]
+    )
+  end
 end
 
-secretary_email = ENV.fetch("SECRETARY_EMAIL", "secretary@example.com").strip.downcase
-secretary = User.find_by(email_address: secretary_email)
+netstock = Club.find_by!(name: "Netstock Chess Club")
 
-if secretary
-  secretary.update!(club: club, role: :secretary)
-elsif ENV["SECRETARY_PASSWORD"].present?
-  User.create!(
-    club: club,
-    email_address: secretary_email,
-    password: ENV["SECRETARY_PASSWORD"],
-    role: :secretary
-  )
-else
-  warn "No secretary user for #{secretary_email}. Set SECRETARY_PASSWORD and run db:seed, or create the user in the console."
-end
+staff_accounts.each do |account|
+  email = ENV.fetch(account[:email_key], account[:email]).strip.downcase
+  user = User.find_by(email_address: email)
 
-viewer_email = ENV.fetch("VIEWER_EMAIL", "viewer@example.com").strip.downcase
-viewer = User.find_by(email_address: viewer_email)
+  if user
+    user.update!(club: netstock, role: account[:role])
+    next
+  end
 
-if viewer
-  viewer.update!(club: club, role: :viewer)
-elsif ENV["VIEWER_PASSWORD"].present?
-  User.create!(
-    club: club,
-    email_address: viewer_email,
-    password: ENV["VIEWER_PASSWORD"],
-    role: :viewer
-  )
-else
-  warn "No viewer user for #{viewer_email}. Set VIEWER_PASSWORD and run db:seed, or create the user in the console."
+  password = ENV[account[:password_key]]
+  if password.present?
+    User.create!(club: netstock, email_address: email, password: password, role: account[:role])
+  else
+    warn "No #{account[:label]} for #{email}. Set #{account[:password_key]} and run db:seed, or create the user in the console."
+  end
 end

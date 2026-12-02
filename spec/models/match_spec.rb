@@ -4,14 +4,14 @@ RSpec.describe Match, type: :model do
   fixtures :clubs, :members
 
   def ladder
-    clubs(:bracknell).ladder.pluck(:name, :rank, :games_played)
+    clubs(:netstock).ladder.pluck(:name, :rank, :games_played)
   end
 
   it "persists an underdog win, increments both games played, and keeps the ladder contiguous" do
-    initial = clubs(:bracknell).ladder.pluck(:id)
+    initial = clubs(:netstock).ladder.pluck(:id)
 
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:six),
       second_member: members(:one),
       winner: members(:six)
@@ -33,14 +33,14 @@ RSpec.describe Match, type: :model do
       [ "Four", 5, 0 ],
       [ "Five", 6, 0 ]
     ])
-    expect(clubs(:bracknell).ladder.pluck(:rank)).to eq((1..6).to_a)
+    expect(clubs(:netstock).ladder.pluck(:rank)).to eq((1..6).to_a)
 
     replayed = Ranking::Board.new(initial).apply(
       first_id: match.first_member_id,
       second_id: match.second_member_id,
       winner_id: match.winner_id
     )
-    expect(clubs(:bracknell).ladder.pluck(:id)).to eq(replayed)
+    expect(clubs(:netstock).ladder.pluck(:id)).to eq(replayed)
     expect(members(:guest).reload.attributes.slice("rank", "games_played")).to eq(
       "rank" => 1, "games_played" => 0
     )
@@ -48,7 +48,7 @@ RSpec.describe Match, type: :model do
 
   it "increments both games played when a favourite win changes nothing" do
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:six),
       winner: members(:one)
@@ -66,7 +66,7 @@ RSpec.describe Match, type: :model do
 
   it "increments both games played when neighbours draw" do
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:two),
       winner: nil
@@ -79,12 +79,12 @@ RSpec.describe Match, type: :model do
     expect(match.second_member_rank_after).to eq(2)
     expect(members(:one).reload.games_played).to eq(1)
     expect(members(:two).reload.games_played).to eq(1)
-    expect(clubs(:bracknell).ladder.pluck(:rank)).to eq((1..6).to_a)
+    expect(clubs(:netstock).ladder.pluck(:rank)).to eq((1..6).to_a)
   end
 
   it "is not updated or destroyed after it is recorded" do
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: members(:one),
       second_member: members(:two),
       winner: nil
@@ -99,7 +99,7 @@ RSpec.describe Match, type: :model do
   it "rejects a member playing themselves and writes nothing" do
     expect {
       Match.record!(
-        club: clubs(:bracknell),
+        club: clubs(:netstock),
         first_member: members(:one),
         second_member: members(:one),
         winner: members(:one)
@@ -119,7 +119,7 @@ RSpec.describe Match, type: :model do
 
     expect {
       Match.record!(
-        club: clubs(:bracknell),
+        club: clubs(:netstock),
         first_member: members(:one),
         second_member: members(:six),
         winner: members(:one)
@@ -133,7 +133,7 @@ RSpec.describe Match, type: :model do
   it "rejects members from two clubs and writes nothing" do
     expect {
       Match.record!(
-        club: clubs(:bracknell),
+        club: clubs(:netstock),
         first_member: members(:one),
         second_member: members(:guest),
         winner: members(:one)
@@ -150,7 +150,7 @@ RSpec.describe Match, type: :model do
   it "rejects a winner who is not one of the two players and writes nothing" do
     expect {
       Match.record!(
-        club: clubs(:bracknell),
+        club: clubs(:netstock),
         first_member: members(:one),
         second_member: members(:two),
         winner: members(:three)

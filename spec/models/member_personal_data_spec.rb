@@ -4,7 +4,7 @@ RSpec.describe Member, "personal data", type: :model do
   fixtures :clubs, :members, :member_data_keys
 
   it "stores ciphertext and reads the email and birthday back" do
-    member = clubs(:bracknell).members.create!(
+    member = clubs(:netstock).members.create!(
       name: "New", surname: "Player", email: "New.Person@Example.test", birthday: "1991-05-04"
     )
 
@@ -35,7 +35,7 @@ RSpec.describe Member, "personal data", type: :model do
     expect(Member.where(id: member.id).pick(:birthday_ciphertext)).to eq(birthday_ciphertext)
     expect(Member.where(id: member.id).pick(:email_bindex)).to eq(email_bindex)
 
-    member.update!(email: "Changed.Address@Bracknell.test", birthday: Date.new(1992, 3, 4))
+    member.update!(email: "Changed.Address@netstockcc.example", birthday: Date.new(1992, 3, 4))
 
     expect(member.reload.rank).to eq(rank)
     expect(member.data_key.id).to eq(key_id)
@@ -43,7 +43,7 @@ RSpec.describe Member, "personal data", type: :model do
     expect(Member.where(id: member.id).pick(:email_ciphertext)).not_to eq(email_ciphertext)
     expect(Member.where(id: member.id).pick(:birthday_ciphertext)).not_to eq(birthday_ciphertext)
     expect(Member.where(id: member.id).pick(:email_bindex)).not_to eq(email_bindex)
-    expect(member.email).to eq("changed.address@bracknell.test")
+    expect(member.email).to eq("changed.address@netstockcc.example")
     expect(member.birthday).to eq(Date.new(1992, 3, 4))
   end
 
@@ -52,7 +52,7 @@ RSpec.describe Member, "personal data", type: :model do
     email_ciphertext = Member.where(id: member.id).pick(:email_ciphertext).dup
     birthday_ciphertext = Member.where(id: member.id).pick(:birthday_ciphertext).dup
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: member,
       second_member: members(:two),
       winner: nil
@@ -62,7 +62,7 @@ RSpec.describe Member, "personal data", type: :model do
 
     expect(member.reload.rank).to be_nil
     expect(member.removed_at).to be_present
-    expect(clubs(:bracknell).ladder.pluck(:name, :rank)).to eq([
+    expect(clubs(:netstock).ladder.pluck(:name, :rank)).to eq([
       [ "Two", 1 ], [ "Three", 2 ], [ "Four", 3 ], [ "Five", 4 ], [ "Six", 5 ]
     ])
     expect(match.reload.first_member.name).to eq("One")
@@ -78,23 +78,23 @@ RSpec.describe Member, "personal data", type: :model do
 
   it "rejects a duplicate email in the club until the blind index is cleared" do
     expect {
-      clubs(:bracknell).members.create!(
-        name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01"
+      clubs(:netstock).members.create!(
+        name: "Copy", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01"
       )
     }.to raise_error(ActiveRecord::RecordInvalid)
 
     other = clubs(:reading).members.create!(
-      name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01"
+      name: "Copy", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01"
     )
-    expect(other.email).to eq("one@bracknell.test")
+    expect(other.email).to eq("one@netstockcc.example")
     expect(other.club).to eq(clubs(:reading))
 
     members(:one).remove!
 
-    created = clubs(:bracknell).members.create!(
-      name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01"
+    created = clubs(:netstock).members.create!(
+      name: "Copy", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01"
     )
-    expect(created.email).to eq("one@bracknell.test")
+    expect(created.email).to eq("one@netstockcc.example")
     expect(created.rank).to eq(6)
   end
 
@@ -132,7 +132,7 @@ RSpec.describe Member, "personal data", type: :model do
     saved = stale.update(
       name: "Renamed",
       surname: "Person",
-      email: "after-delete@bracknell.test",
+      email: "after-delete@netstockcc.example",
       birthday: "1992-02-02"
     )
 
@@ -148,21 +148,21 @@ RSpec.describe Member, "personal data", type: :model do
     expect(stored.birthday_ciphertext).to eq(birthday_ciphertext)
     expect(MemberDataKey.find_by(member_id: member.id)).to be_nil
 
-    created = clubs(:bracknell).members.create!(
-      name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01"
+    created = clubs(:netstock).members.create!(
+      name: "Copy", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01"
     )
-    expect(created.email).to eq("one@bracknell.test")
+    expect(created.email).to eq("one@netstockcc.example")
   end
 
   it "still rejects rank when an email change reloads under the club lock" do
     member = members(:two)
 
     expect {
-      member.update!(rank: 1, email: "two-moved@bracknell.test", birthday: member.birthday)
+      member.update!(rank: 1, email: "two-moved@netstockcc.example", birthday: member.birthday)
     }.to raise_error(ActiveRecord::RecordInvalid)
 
     expect(member.reload.rank).to eq(2)
-    expect(member.email).to eq("two@bracknell.test")
+    expect(member.email).to eq("two@netstockcc.example")
   end
 
   it "rejects edits to rank, games played, and ciphertext" do
@@ -184,7 +184,7 @@ RSpec.describe Member, "personal data", type: :model do
     club = member.club
     stamp = club.reload.updated_at
 
-    member.update!(email: "one-new@bracknell.test")
+    member.update!(email: "one-new@netstockcc.example")
     expect(club.reload.updated_at).to eq(stamp)
 
     statements = []

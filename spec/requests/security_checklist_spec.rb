@@ -37,7 +37,7 @@ RSpec.describe "Security checklist", type: :request do
     }
 
     expect_saved_edit(member)
-    expect(member.club).to eq(clubs(:bracknell))
+    expect(member.club).to eq(clubs(:netstock))
   end
 
   it "does not take an edited player off the ladder when a posted edit includes a removal" do
@@ -59,12 +59,12 @@ RSpec.describe "Security checklist", type: :request do
     email_ciphertext = stored_ciphertext(member, :email_ciphertext)
 
     patch member_path(member), params: {
-      member: { name: "Renamed", surname: "Player", email_ciphertext: "renamed@bracknell.example" }
+      member: { name: "Renamed", surname: "Player", email_ciphertext: "renamed@netstockcc.example" }
     }
 
     expect_saved_edit(member)
     expect(stored_ciphertext(member, :email_ciphertext)).to eq(email_ciphertext)
-    expect(member.email).to eq("four@bracknell.test")
+    expect(member.email).to eq("four@netstockcc.example")
   end
 
   it "does not replace the stored birthday when a posted edit includes ciphertext" do
@@ -87,7 +87,7 @@ RSpec.describe "Security checklist", type: :request do
     email_bindex = Member.where(id: member.id).pick(:email_bindex)
 
     patch member_path(member), params: {
-      member: { name: "Renamed", surname: "Player", email_bindex: "renamed@bracknell.example" }
+      member: { name: "Renamed", surname: "Player", email_bindex: "renamed@netstockcc.example" }
     }
 
     expect_saved_edit(member)
@@ -102,7 +102,7 @@ RSpec.describe "Security checklist", type: :request do
 
       expect {
         post members_path, params: {
-          member: { name: "Forged", surname: "Player", email: "forged@bracknell.example", birthday: "1990-12-03" }
+          member: { name: "Forged", surname: "Player", email: "forged@netstockcc.example", birthday: "1990-12-03" }
         }
       }.not_to change(Member, :count)
       expect(response).to have_http_status(:unprocessable_content)
@@ -118,7 +118,7 @@ RSpec.describe "Security checklist", type: :request do
 
       expect {
         post members_path, params: {
-          member: { name: "Ada", surname: "Lovelace", email: "ada-token@bracknell.example", birthday: "1990-12-03" },
+          member: { name: "Ada", surname: "Lovelace", email: "ada-token@netstockcc.example", birthday: "1990-12-03" },
           authenticity_token: token
         }
       }.to change(Member, :count).by(1)
@@ -177,7 +177,7 @@ RSpec.describe "Security checklist", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to match(%r{/members/\d|/matches/\d})
-    expect(response.body).not_to include("one@bracknell.test")
+    expect(response.body).not_to include("one@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
   end
 

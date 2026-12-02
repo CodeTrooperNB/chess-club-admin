@@ -5,16 +5,16 @@ RSpec.describe "Members", type: :request do
 
   it "adds a member at the bottom of the club ladder without storing plaintext" do
     sign_in_as users(:secretary)
-    email = "ada@bracknell.example"
+    email = "ada@netstockcc.example"
     birthday = "1990-12-03"
 
     expect {
       post members_path, params: {
         member: { name: "Ada", surname: "Lovelace", email: email, birthday: birthday }
       }
-    }.to change { clubs(:bracknell).members.count }.by(1)
+    }.to change { clubs(:netstock).members.count }.by(1)
 
-    created = clubs(:bracknell).ladder.last
+    created = clubs(:netstock).ladder.last
     expect(response).to redirect_to(members_path)
     expect(flash[:notice]).to include("rank #{created.rank}")
     expect(created.name).to eq("Ada")
@@ -22,7 +22,7 @@ RSpec.describe "Members", type: :request do
     expect(created.rank).to eq(7)
     expect(created.email).to eq(email)
     expect(created.birthday).to eq(Date.new(1990, 12, 3))
-    expect(clubs(:bracknell).ladder.pluck(:name, :rank).last).to eq([ "Ada", 7 ])
+    expect(clubs(:netstock).ladder.pluck(:name, :rank).last).to eq([ "Ada", 7 ])
 
     row = Member.connection.select_one(Member.sanitize_sql_array([
       "SELECT email_ciphertext, birthday_ciphertext FROM members WHERE id = ?",
@@ -50,7 +50,7 @@ RSpec.describe "Members", type: :request do
       member: {
         name: "Renamed",
         surname: "Person",
-        email: "renamed@bracknell.example",
+        email: "renamed@netstockcc.example",
         birthday: "1988-03-04"
       }
     }
@@ -59,13 +59,13 @@ RSpec.describe "Members", type: :request do
     expect(member.reload.rank).to eq(rank)
     expect(member.name).to eq("Renamed")
     expect(member.surname).to eq("Person")
-    expect(member.email).to eq("renamed@bracknell.example")
+    expect(member.email).to eq("renamed@netstockcc.example")
     expect(member.birthday).to eq(Date.new(1988, 3, 4))
 
     follow_redirect!
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Renamed")
-    expect(response.body).not_to include("renamed@bracknell.example")
+    expect(response.body).not_to include("renamed@netstockcc.example")
     expect(response.body).not_to include("1988-03-04")
   end
 
@@ -73,7 +73,7 @@ RSpec.describe "Members", type: :request do
     sign_in_as users(:secretary)
     member = members(:three)
     match = Match.record!(
-      club: clubs(:bracknell),
+      club: clubs(:netstock),
       first_member: member,
       second_member: members(:four),
       winner: nil
@@ -85,7 +85,7 @@ RSpec.describe "Members", type: :request do
     expect(member.reload.rank).to be_nil
     expect(member.removed_at).to be_present
     expect(member.email_bindex).to be_nil
-    expect(clubs(:bracknell).ladder.pluck(:name, :rank)).to eq([
+    expect(clubs(:netstock).ladder.pluck(:name, :rank)).to eq([
       [ "One", 1 ], [ "Two", 2 ], [ "Four", 3 ], [ "Five", 4 ], [ "Six", 5 ]
     ])
     expect(match.reload.first_member.name).to eq("Three")
@@ -100,7 +100,7 @@ RSpec.describe "Members", type: :request do
       member: {
         name: "Four",
         surname: "Player",
-        email: "four@bracknell.example",
+        email: "four@netstockcc.example",
         birthday: "1994-04-04",
         rank: 1,
         games_played: 8
@@ -115,7 +115,7 @@ RSpec.describe "Members", type: :request do
 
   it "re-renders a duplicate email in the club and accepts that email in the other club" do
     sign_in_as users(:secretary)
-    email = "ada@bracknell.example"
+    email = "ada@netstockcc.example"
     birthday = "1990-12-03"
 
     post members_path, params: {
@@ -133,7 +133,7 @@ RSpec.describe "Members", type: :request do
     expect(response.body).to include("Add a member")
     expect(response.body).to include("Augusta")
     expect(response.body).to include(email)
-    expect(clubs(:bracknell).members.where(name: "Ada").count).to eq(1)
+    expect(clubs(:netstock).members.where(name: "Ada").count).to eq(1)
 
     reading_secretary = clubs(:reading).users.create!(
       email_address: "secretary@reading.example",
@@ -163,7 +163,7 @@ RSpec.describe "Members", type: :request do
 
       expect {
         post members_path, params: {
-          member: { name: "New", surname: "Player", email: "new@bracknell.example", birthday: "1999-09-09" }
+          member: { name: "New", surname: "Player", email: "new@netstockcc.example", birthday: "1999-09-09" }
         }
       }.not_to change(Member, :count)
 
@@ -184,14 +184,14 @@ RSpec.describe "Members", type: :request do
     end
 
     patch member_path(member), params: {
-      member: { name: "Renamed", surname: "Person", email: "after@bracknell.test", birthday: "1992-02-02" }
+      member: { name: "Renamed", surname: "Person", email: "after@netstockcc.example", birthday: "1992-02-02" }
     }
 
     expect(response).to redirect_to(members_path)
     expect(flash[:alert]).to eq("A removed member cannot be edited")
     follow_redirect!
     expect(response).to have_http_status(:ok)
-    expect(response.body).not_to include("after@bracknell.test")
+    expect(response.body).not_to include("after@netstockcc.example")
 
     stored = Member.find(member.id)
     expect(stored.name).to eq("One")
@@ -209,7 +209,7 @@ RSpec.describe "Members", type: :request do
     expect(response).to have_http_status(:not_found)
 
     patch member_path(member), params: {
-      member: { name: "No", surname: "Edit", email: "no@bracknell.example", birthday: "1991-01-01" }
+      member: { name: "No", surname: "Edit", email: "no@netstockcc.example", birthday: "1991-01-01" }
     }
     expect(response).to have_http_status(:not_found)
 
@@ -229,7 +229,7 @@ RSpec.describe "Members", type: :request do
 
     expect {
       post members_path, params: {
-        member: { name: "Copy", surname: "Player", email: "one@bracknell.test", birthday: "1990-01-01" }
+        member: { name: "Copy", surname: "Player", email: "one@netstockcc.example", birthday: "1990-01-01" }
       }
     }.not_to change(Member, :count)
 
@@ -244,12 +244,12 @@ RSpec.describe "Members", type: :request do
     allow_any_instance_of(Member).to receive(:email_is_unique_in_club)
 
     patch member_path(member), params: {
-      member: { name: "Two", surname: "Player", email: "one@bracknell.test", birthday: "1992-02-02" }
+      member: { name: "Two", surname: "Player", email: "one@netstockcc.example", birthday: "1992-02-02" }
     }
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("Email has already been taken")
-    expect(member.reload.email).to eq("two@bracknell.test")
+    expect(member.reload.email).to eq("two@netstockcc.example")
   end
 
   it "asks the secretary to submit again when a lock wait stops the write" do
@@ -259,18 +259,18 @@ RSpec.describe "Members", type: :request do
 
     allow_any_instance_of(Member).to receive(:save).and_raise(timeout)
     post members_path, params: {
-      member: { name: "Ada", surname: "Lovelace", email: "ada@bracknell.example", birthday: "1990-12-03" }
+      member: { name: "Ada", surname: "Lovelace", email: "ada@netstockcc.example", birthday: "1990-12-03" }
     }
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.body).to include("The ladder was busy, so nothing was saved. Submit again.")
 
     allow_any_instance_of(Member).to receive(:update).and_raise(timeout)
     patch member_path(member), params: {
-      member: { name: "One", surname: "Player", email: "one-new@bracknell.test", birthday: "1991-01-01" }
+      member: { name: "One", surname: "Player", email: "one-new@netstockcc.example", birthday: "1991-01-01" }
     }
     expect(response).to redirect_to(members_path)
     expect(flash[:alert]).to eq("The ladder was busy, so nothing was saved. Submit again.")
-    expect(member.reload.email).to eq("one@bracknell.test")
+    expect(member.reload.email).to eq("one@netstockcc.example")
 
     allow_any_instance_of(Member).to receive(:remove!).and_raise(timeout)
     delete member_path(member)
