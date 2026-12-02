@@ -48,9 +48,9 @@ module MatchesHelper
     end
   end
 
-  # The day the result was saved, on the club's clock.
+  # The day the result was saved, in Pretoria (SAST, UTC+2).
   def recent_result_time(match)
-    match.created_at.in_time_zone("London")
+    match.created_at.in_time_zone("Pretoria")
   end
 
   def recent_result_day(match)
