@@ -50,7 +50,7 @@ bin/dev
 
 `bin/dev` starts the app and the Tailwind watcher together. Open [http://localhost:3000](http://localhost:3000) and sign in. If you start the app with `bin/rails server` on its own, run `bin/rails tailwindcss:build` after changing Tailwind classes.
 
-A saved result queues a message to each player. In development that job runs in the web process. `bin/jobs` runs the Solid Queue worker that production uses. The nightly ladder check is 02:00 UK time. It reports a broken ladder and does not move anyone.
+A saved result queues a message to each player. In development that job runs in the web process, and the message opens in the browser instead of being sent. The same happens for a password reset. The preview files are in `tmp/letter_opener`. `bin/jobs` runs the Solid Queue worker that production uses. The nightly ladder check is 02:00 UK time. It reports a broken ladder and does not move anyone.
 
 ## Checks
 
