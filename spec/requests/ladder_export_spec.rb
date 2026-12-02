@@ -20,8 +20,8 @@ RSpec.describe "Ladder export", type: :request do
     parsed = CSV.parse(response.body, headers: true)
     expect(parsed.headers).to eq([ "Rank", "Name", "Surname", "Games played" ])
     expect(parsed.map { |row| [ row["Rank"], row["Name"], row["Surname"] ] }).to eq(on_screen)
-    expect(parsed.map { |row| row["Games played"].to_i }).to eq(clubs(:bracknell).ladder.pluck(:games_played))
-    expect(response.body).not_to include("one@bracknell.test")
+    expect(parsed.map { |row| row["Games played"].to_i }).to eq(clubs(:netstock).ladder.pluck(:games_played))
+    expect(response.body).not_to include("one@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
     expect(response.body).not_to include("Email")
     expect(response.body).not_to include("Birthday")
@@ -55,7 +55,7 @@ RSpec.describe "Ladder export", type: :request do
     expect(parsed.map { |row| row["Name"] }).to eq(%w[One Two Three Four Five])
     expect(parsed.map { |row| row["Rank"] }).to eq(%w[1 2 3 4 5])
     expect(response.body).not_to include("Six")
-    expect(response.body).not_to include("six@bracknell.test")
+    expect(response.body).not_to include("six@netstockcc.example")
   end
 
   it "refuses a viewer and an admin, and does not change the ladder" do

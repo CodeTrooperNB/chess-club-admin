@@ -1,6 +1,6 @@
 <% content_for :title, "Match recorded · Chess Club Admin" %>
 <section class="club-home" aria-labelledby="match-title">
-  <p class="eyebrow"><%= Current.user.club.name %></p>
+  <p class="eyebrow"><%= current_club.name %></p>
   <h1 id="match-title">Match recorded</h1>
   <p class="intro"><%= match_result_sentence(@match) %></p>
 

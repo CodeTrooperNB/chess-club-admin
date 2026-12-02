@@ -36,7 +36,7 @@ class Club < ApplicationRecord
   end
 
   # An open board shows the current ladder and the last three results.
-  # The results list itself stays put, so it remains open.
+  # Each list is replaced where it already sits.
   # The version is the club row's time, so a late older refresh can be ignored.
   # A failed refresh is tried again. The saved change still stands.
   def refresh_open_boards!(record = nil)

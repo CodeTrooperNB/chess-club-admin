@@ -6,4 +6,12 @@ class ApplicationController < ActionController::Base
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
+
+  helper_method :current_club
+
+  private
+    # The signed-in person's club. A page that already set @club keeps that club.
+    def current_club
+      @club ||= Current.user.club
+    end
 end

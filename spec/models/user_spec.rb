@@ -4,7 +4,7 @@ RSpec.describe User, type: :model do
   fixtures :clubs, :users
 
   it "defaults a new staff account to viewer" do
-    user = User.new(club: clubs(:bracknell), email_address: "new@bracknell.example", password: "password")
+    user = User.new(club: clubs(:netstock), email_address: "new@netstockcc.example", password: "password")
 
     expect(user.role).to eq("viewer")
     expect(user).to be_viewer
@@ -30,7 +30,7 @@ RSpec.describe User, type: :model do
   end
 
   it "requires a club" do
-    user = User.new(email_address: "new@bracknell.example", password: "password")
+    user = User.new(email_address: "new@netstockcc.example", password: "password")
 
     expect(user).not_to be_valid
     expect(user.errors[:club]).to be_present
@@ -41,7 +41,7 @@ RSpec.describe User, type: :model do
 
     expect(created.email_address).to eq("new.person@example.com")
 
-    duplicate = User.new(club: clubs(:bracknell), email_address: "new.person@example.com", password: "password")
+    duplicate = User.new(club: clubs(:netstock), email_address: "new.person@example.com", password: "password")
 
     expect(duplicate).not_to be_valid
     expect(duplicate.errors[:email_address]).to be_present

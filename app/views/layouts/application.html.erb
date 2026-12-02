@@ -29,7 +29,31 @@
         <span class="brand-mark" aria-hidden="true">♜</span>
         <span>Chess Club <strong>Admin</strong></span>
       <% end %>
-      <span class="header-caption">Club ladder &amp; results</span>
+      <% if authenticated? %>
+        <% if Current.user.can_manage_members? || Current.user.can_record_matches? %>
+          <nav class="site-nav" aria-label="Club">
+            <% if Current.user.can_manage_members? %>
+              <%= link_to "Members", members_path, aria: { current: ("page" if controller_name == "members") } %>
+              <%= link_to "Download the ladder", export_leaderboard_path %>
+            <% end %>
+            <% if Current.user.can_record_matches? %>
+              <%= link_to "Record a match", new_match_path, aria: { current: ("page" if controller_name == "matches") } %>
+            <% end %>
+          </nav>
+        <% end %>
+        <details class="account-menu" data-controller="account-menu">
+          <summary>
+            <span class="account-email"><%= Current.user.email_address %></span>
+            <span class="account-caret" aria-hidden="true"></span>
+          </summary>
+          <div class="account-panel">
+            <p class="account-role">Signed in as <%= Current.user.role %>.</p>
+            <%= button_to "Sign out", session_path, method: :delete, class: "button button-secondary" %>
+          </div>
+        </details>
+      <% else %>
+        <span class="header-caption">Club ladder &amp; results</span>
+      <% end %>
     </header>
     <main id="main-content" class="page-shell">
       <% if alert = flash[:alert] %>

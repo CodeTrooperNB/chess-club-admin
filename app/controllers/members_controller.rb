@@ -6,15 +6,15 @@ class MembersController < ApplicationController
   before_action :set_member, only: %i[ edit update destroy ]
 
   def index
-    @members = Current.user.club.ladder
+    @members = current_club.ladder
   end
 
   def new
-    @member = Current.user.club.members.build
+    @member = current_club.members.build
   end
 
   def create
-    @member = Current.user.club.members.build(member_params)
+    @member = current_club.members.build(member_params)
 
     if @member.save
       redirect_to members_path, notice: "#{@member.full_name} joined the ladder at rank #{@member.rank}."
@@ -69,7 +69,7 @@ class MembersController < ApplicationController
 
   private
     def set_member
-      @member = Current.user.club.members.active.find(params[:id])
+      @member = current_club.members.active.find(params[:id])
     end
 
     def removed_member_edit?

@@ -1,6 +1,6 @@
 <% content_for :title, "Record a match · Chess Club Admin" %>
 <section class="club-home" aria-labelledby="match-form-title">
-  <p class="eyebrow"><%= Current.user.club.name %></p>
+  <p class="eyebrow"><%= current_club.name %></p>
   <h1 id="match-form-title">Record a match</h1>
   <p class="intro">Pick two players and the result. Nothing changes until the result is saved, and some results leave both players where they are.</p>
 

@@ -8,8 +8,7 @@ RSpec.describe "Open leaderboard", type: :system do
       sign_in_through_the_form(users(:viewer))
       expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "One")
       expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
-      open_recent_results
-      expect(page).to have_css("details.recent-results[open]")
+      expect(page).to have_css("h2", text: "Recent results")
     end
 
     Capybara.using_session(:secretary) do
@@ -24,7 +23,6 @@ RSpec.describe "Open leaderboard", type: :system do
 
     Capybara.using_session(:viewer) do
       expect(page).to have_css("#club-leaderboard tbody tr:first-child td:nth-child(2)", text: "Two", wait: 5)
-      expect(page).to have_css("details.recent-results[open]")
       expect(page).to have_css(".result-sentence", text: "Two Player beat One Player.")
       expect(page).to have_content("Moved from 2nd to 1st")
       expect(page).to have_content("Moved from 1st to 2nd")
@@ -74,11 +72,11 @@ RSpec.describe "Open leaderboard", type: :system do
       board = page.open_new_window
       page.within_window(board) do
         visit root_path
-        expect(page).to have_css("h1", text: "Leaderboard")
+        expect(page).to have_css("h1", text: "Club ladder")
         expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
       end
 
-      click_button "Sign out"
+      sign_out_through_the_menu
       expect(page).to have_css("h1", text: "Sign in to your club")
       page.within_window(board) do
         expect(page).to have_no_css("turbo-cable-stream-source[connected]", visible: :all, wait: 5)
@@ -115,8 +113,7 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(page).to have_css("#club-leaderboard tbody tr", count: 16)
       expect(page).to have_no_link("Record a match")
       expect(page).to have_css("turbo-cable-stream-source[connected]", visible: :all)
-      open_recent_results
-      expect(page).to have_css("details.recent-results[open]")
+      expect(page).to have_css("h2", text: "Recent results")
     end
 
     Capybara.using_session(:secretary) do
@@ -125,7 +122,7 @@ RSpec.describe "Open leaderboard", type: :system do
       click_link "Add a member"
       fill_in "Name", with: "Ada"
       fill_in "Surname", with: "Lovelace"
-      fill_in "Email", with: "ada@bracknell.example"
+      fill_in "Email", with: "ada@netstockcc.example"
       # This Chrome build does not accept typed text in a date field.
       birthday = find_field("Birthday")
       page.execute_script("arguments[0].value = arguments[1]", birthday, "1990-12-03")
@@ -157,15 +154,15 @@ RSpec.describe "Open leaderboard", type: :system do
       expect(rank10).to have_css("td:nth-child(1)", exact_text: "11")
       expect(rank16).to have_css("td:nth-child(1)", exact_text: "13")
       expect(page).to have_css("#club-leaderboard tbody tr:last-child td:nth-child(2)", exact_text: "Ada")
-      expect(page).to have_no_text("ada@bracknell.example")
-      expect(page).to have_css("details.recent-results[open]")
+      expect(page).to have_no_text("ada@netstockcc.example")
+      expect(page).to have_css("h2", text: "Recent results")
       expect(page).to have_content("Rank16 Player beat Rank10 Player.")
       expect(page).to have_content("Moved from 10th to 11th")
       expect(page).to have_content("Moved from 16th to 13th")
 
       page.current_window.resize_to(390, 844)
       page.save_screenshot(Rails.root.join("tmp/leaderboard-mobile.png"))
-      expect(page).to have_css("h1", text: "Leaderboard")
+      expect(page).to have_css("h1", text: "Club ladder")
       expect(page).to have_css("#club-leaderboard")
 
       page.current_window.resize_to(1280, 800)
@@ -182,23 +179,22 @@ RSpec.describe "Open leaderboard", type: :system do
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: "password"
     click_button "Sign in"
-    expect(page).to have_css("h1", text: "Leaderboard")
+    expect(page).to have_css("h1", text: "Club ladder")
   end
 
-  # The driver's click does not open this disclosure. A click in the page does.
-  def open_recent_results
-    summary = find("summary", text: "Recent results")
-    page.execute_script("arguments[0].click()", summary)
+  def sign_out_through_the_menu
+    find(".account-menu summary").click
+    click_button "Sign out"
   end
 
   def extend_ladder_to(count)
-    club = clubs(:bracknell)
+    club = clubs(:netstock)
     while club.members.active.maximum(:rank).to_i < count
       rank = club.members.active.maximum(:rank).to_i + 1
       club.members.create!(
         name: "Rank#{rank}",
         surname: "Player",
-        email: "rank#{rank}@bracknell.test",
+        email: "rank#{rank}@netstockcc.example",
         birthday: Date.new(1990, 1, rank)
       )
     end
