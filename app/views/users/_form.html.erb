@@ -1,0 +1,34 @@
+<%= form_with model: @user, class: "member-form" do |form| %>
+  <% if @user.errors.any? %>
+    <div class="form-errors" role="alert">
+      <p>Could not save this staff account.</p>
+      <ul>
+        <% @user.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :email_address, "Email" %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "email" %>
+  </div>
+  <div class="field">
+    <%= form.label :role %>
+    <%= form.select :role, User.roles.keys.map { |role| [ role.capitalize, role ] } %>
+  </div>
+  <div class="field">
+    <%= form.label :password, (@user.persisted? ? "New password" : "Password") %>
+    <%= form.password_field :password, required: !@user.persisted?, autocomplete: "new-password", maxlength: 72 %>
+  </div>
+  <div class="field">
+    <%= form.label :password_confirmation, (@user.persisted? ? "Confirm new password" : "Confirm password") %>
+    <%= form.password_field :password_confirmation, required: !@user.persisted?, autocomplete: "new-password", maxlength: 72 %>
+  </div>
+
+  <div class="form-actions">
+    <%= form.submit (@user.persisted? ? "Save changes" : "Add staff account"), class: "button button-primary button-inline" %>
+    <%= link_to "Cancel", users_path %>
+  </div>
+<% end %>

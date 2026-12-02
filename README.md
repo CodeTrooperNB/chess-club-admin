@@ -1,6 +1,6 @@
 # Chess club admin
 
-A secretary signs in, adds players at the bottom of one club ladder, and records a match. A viewer opens the ladder and the last three results, and cannot change them. An admin can read the ladder, and cannot add a player or record a result. Managing staff accounts is reserved for an admin. Those screens are not built yet, and the staff routes do not change anything.
+A secretary signs in, adds players at the bottom of one club ladder, and records a match. A viewer opens the ladder and the last three results, and cannot change them. An admin can read the ladder, and cannot add a player or record a result. An admin can add, edit, and remove the other staff accounts in their club. A new account needs a password, which the admin chooses. A later password change uses Forgot password on the sign-in page, or the admin sets a new password when that person asks. The admin can edit their own account and cannot remove it.
 
 Players do not sign in. Each staff account belongs to one club. There is no club switcher.
 

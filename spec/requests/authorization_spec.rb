@@ -105,6 +105,8 @@ RSpec.describe "Authorisation", type: :request do
       [ :get, new_match_path, :matches ],
       [ :post, matches_path, :matches ],
       [ :get, users_path, :users ],
+      [ :get, new_user_path, :users ],
+      [ :get, edit_user_path(staff), :users ],
       [ :post, users_path, :users ],
       [ :patch, user_path(staff), :users ],
       [ :put, user_path(staff), :users ],
@@ -114,8 +116,7 @@ RSpec.describe "Authorisation", type: :request do
 
   def allowed_status(verb, kind)
     return :ok if kind == :leaderboard || kind == :export
-    return :no_content if kind == :users
-    return :redirect if kind == :members && verb == :delete
+    return :redirect if verb == :delete && (kind == :members || kind == :users)
     return :ok if verb == :get
 
     :unprocessable_content

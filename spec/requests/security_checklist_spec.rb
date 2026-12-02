@@ -114,7 +114,7 @@ RSpec.describe "Security checklist", type: :request do
 
     with_forgery_protection do
       get new_member_path
-      token = Nokogiri::HTML(response.body).at_css('input[name="authenticity_token"]')["value"]
+      token = Nokogiri::HTML(response.body).at_css('form.member-form input[name="authenticity_token"]')["value"]
 
       expect {
         post members_path, params: {

@@ -23,7 +23,7 @@ Do not regenerate the app. `rails new`, RSpec, and slice 1 are done. Tailwind st
 
 - Rails 8.1, MySQL 8.0 (`mysql2`), Hotwire (Turbo, Stimulus, Importmap), Tailwind, Solid Cache, Solid Queue, Solid Cable, Kamal, Thruster.
 - `bin/ci` runs RuboCop, bundler-audit, importmap audit, Brakeman (`--exit-on-warn`), then `bin/rspec`.
-- Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members and records matches. User actions are stubs and do not write yet.
+- Primary schema is `db/schema.rb` (version `2026_11_28_120000`). Models are `Club`, `Member`, `Match`, `User`, `Session`, `MemberDataKey`, and `Ranking::Board`. `bcrypt` is enabled. Staff sign in through the generated session and password routes. A secretary manages members and records matches. An admin adds, edits, and removes the other staff accounts in their own club. A new account needs a password. A later password change uses Forgot password, or the admin sets a new password when asked. The signed-in admin can edit their own account and cannot remove it.
 - Ranking specs live under `spec/models` and use fixtures. System tests are on for the leaderboard. `capybara` and `selenium-webdriver` are in the test group.
 
 ## Outcome of this rollout
