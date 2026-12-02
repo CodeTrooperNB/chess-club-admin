@@ -163,6 +163,28 @@ RSpec.describe "Security checklist", type: :request do
     expect(response.body).not_to match(%r{/members/\d|/matches/\d})
   end
 
+  it "keeps club links off sign in and password reset when someone is already signed in" do
+    secretary = users(:secretary)
+    sign_in_as secretary
+
+    get new_session_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Sign in to your club")
+    expect(response.body).to include("Club ladder &amp; results")
+    expect_no_club_navigation
+
+    get new_password_path
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Forgot your password?")
+    expect_no_club_navigation
+
+    get edit_password_path(secretary.password_reset_token)
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Choose a new password")
+    expect(response.body).not_to include(secretary.email_address)
+    expect_no_club_navigation
+  end
+
   it "does not show a member or a match on the health check" do
     get "/up"
 
@@ -179,6 +201,18 @@ RSpec.describe "Security checklist", type: :request do
     expect(response.body).not_to match(%r{/members/\d|/matches/\d})
     expect(response.body).not_to include("one@netstockcc.example")
     expect(response.body).not_to include("1990-01-01")
+  end
+
+  def expect_no_club_navigation
+    expect(response.body).not_to include(%(href="#{members_path}"))
+    expect(response.body).not_to include(%(href="#{export_leaderboard_path}"))
+    expect(response.body).not_to include(%(href="#{new_match_path}"))
+    expect(response.body).not_to include(%(href="#{users_path}"))
+    expect(response.body).not_to include("Download the ladder")
+    expect(response.body).not_to include("Record a match")
+    expect(response.body).not_to include("Signed in as")
+    expect(response.body).not_to include('aria-label="Club"')
+    expect(response.body).not_to include("account-menu")
   end
 
   def expect_saved_edit(member)
