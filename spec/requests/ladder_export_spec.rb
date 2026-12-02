@@ -28,6 +28,23 @@ RSpec.describe "Ladder export", type: :request do
     expect(response.body).not_to include("Guest")
   end
 
+  it "writes a name a spreadsheet would treat as a formula as text" do
+    sign_in_as users(:secretary)
+    members(:four).update!(name: "=1+1", surname: " =cmd")
+    members(:five).update!(name: "Anne-Marie", surname: "O'Brien")
+
+    get export_leaderboard_path
+
+    parsed = CSV.parse(response.body, headers: true)
+    formula = parsed.find { |row| row["Rank"] == "4" }
+    ordinary = parsed.find { |row| row["Rank"] == "5" }
+    expect(formula["Name"]).to eq("'=1+1")
+    expect(formula["Surname"]).to eq("' =cmd")
+    expect(ordinary["Name"]).to eq("Anne-Marie")
+    expect(ordinary["Surname"]).to eq("O'Brien")
+    expect(formula["Games played"]).to eq("0")
+  end
+
   it "leaves out a player who has left, and keeps the closed ladder" do
     sign_in_as users(:secretary)
     members(:six).remove!
