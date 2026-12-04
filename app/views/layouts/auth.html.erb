@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Chess Club Admin" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Chess Club Admin">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <%= link_to root_path, class: "brand", aria: { label: "Chess Club Admin home" } do %>
+        <span class="brand-mark" aria-hidden="true">♜</span>
+        <span>Chess Club <strong>Admin</strong></span>
+      <% end %>
+      <span class="header-caption">Club ladder &amp; results</span>
+    </header>
+    <main id="main-content" class="page-shell">
+      <% if alert = flash[:alert] %>
+        <p class="flash flash-alert" id="alert" role="alert"><%= alert %></p>
+      <% end %>
+      <% if notice = flash[:notice] %>
+        <p class="flash flash-notice" id="notice" role="status"><%= notice %></p>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>
